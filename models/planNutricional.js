@@ -1,8 +1,10 @@
+import { aFechaLocal } from '../utils/formatters.js';
+
 class PlanNutricional{
     constructor({idContrato, fechaInicio, fechaFin}){
         this.idContrato = idContrato;
-        this.fechaInicio = fechaInicio ? new Date(fechaInicio) : null;
-        this.fechaFin = fechaFin ? new Date(fechaFin) : null;
+        this.fechaInicio = fechaInicio ? aFechaLocal(fechaInicio) : null;
+        this.fechaFin = fechaFin ? aFechaLocal(fechaFin) : null;
         this.validar();
     }
 

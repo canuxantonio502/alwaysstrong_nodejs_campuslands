@@ -4,6 +4,7 @@ import Table from 'cli-table3';
 import NutricionRepository from '../repositories/nutricionRepository.js';
 import NutricionService from '../services/nutricionService.js';
 import PlanNutricional from '../models/planNutricional.js';
+import { formatoFechaVisible } from '../utils/formatters.js';
 
 const pausar = async () => {
     console.log('\n');
@@ -144,7 +145,7 @@ const mostrarMenuNutricion = async () => {
                     console.log(chalk.yellow('No hay registros de alimentos para ese rango.'));
                 } else {
                     const table = new Table({ head: [chalk.cyan.bold('Fecha'), chalk.cyan.bold('Calorías del día')] });
-                    filas.forEach(f => table.push([f.fecha?.toISOString().slice(0, 10), f.total_calorias]));
+                    filas.forEach(f => table.push([formatoFechaVisible(f.fecha), f.total_calorias]));
                     console.log(table.toString());
                     const promedio = filas.reduce((sum, f) => sum + Number(f.total_calorias), 0) / filas.length;
                     console.log(chalk.blue(`Promedio diario: ${promedio.toFixed(2)} kcal`));

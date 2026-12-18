@@ -1,5 +1,5 @@
 import pool from '../config/database.js';
-import { formatoFechaMySQL } from './clienteRepository.js';
+import { formatoFechaMySQL } from '../utils/formatters.js';
 
 class FinanzasRepository{
     async crear(movimiento, conn = pool){

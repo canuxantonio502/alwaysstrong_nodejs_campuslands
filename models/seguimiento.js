@@ -1,7 +1,9 @@
+import { aFechaLocal } from '../utils/formatters.js';
+
 class Seguimiento{
     constructor({idContrato, fecha, peso, grasaCorporal, medidas, fotoUrl, comentarios}){
         this.idContrato = idContrato;
-        this.fecha = new Date(fecha);
+        this.fecha = aFechaLocal(fecha);
         this.peso = peso;
         this.grasaCorporal = grasaCorporal;
         this.medidas = medidas;
