@@ -4,6 +4,7 @@ import Table from 'cli-table3';
 import SeguimientoRepository from '../repositories/seguimientoRepository.js';
 import ContratoRepository from '../repositories/contratoRepository.js';
 import Seguimiento from '../models/seguimiento.js';
+import { formatoFechaVisible } from '../utils/formatters.js';
 
 const pausar = async () => {
     console.log('\n');
@@ -89,7 +90,7 @@ const mostrarMenuSeguimiento = async () => {
                     .sort((a, b) => new Date(a.fecha) - new Date(b.fecha)); // cronológico ascendente
 
                 const table = new Table({ head: [chalk.cyan.bold('Fecha'), chalk.cyan.bold('Peso'), chalk.cyan.bold('Grasa %'), chalk.cyan.bold('Comentarios')] });
-                delContrato.forEach(s => table.push([s.fecha?.toISOString().slice(0, 10), s.peso, s.grasa_corporal, s.comentarios]));
+                delContrato.forEach(s => table.push([formatoFechaVisible(s.fecha), s.peso, s.grasa_corporal, s.comentarios]));
                 console.log(table.toString());
                 await pausar();
                 break;

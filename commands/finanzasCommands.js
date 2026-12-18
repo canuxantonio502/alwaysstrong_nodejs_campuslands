@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import FinanzasRepository from '../repositories/finanzasRepository.js';
 import FinanzasService from '../services/finanzasService.js';
+import { formatoFechaVisible } from '../utils/formatters.js';
 
 const pausar = async () => {
     console.log('\n');
@@ -102,7 +103,7 @@ const mostrarMenuFinanzas = async () => {
                 movimientos.forEach(m => table.push([
                     m.id_movimiento,
                     m.tipo === 'ingreso' ? chalk.green(m.tipo) : chalk.red(m.tipo),
-                    m.categoria, m.monto, m.fecha?.toISOString().slice(0, 10), m.id_cliente ?? '-', m.id_contrato ?? '-'
+                    m.categoria, m.monto, formatoFechaVisible(m.fecha), m.id_cliente ?? '-', m.id_contrato ?? '-'
                 ]));
                 console.log(table.toString());
                 await pausar();
