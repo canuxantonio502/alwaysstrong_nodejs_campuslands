@@ -1,3 +1,5 @@
+import { aFechaLocal } from '../utils/formatters.js';
+
 class MovimientoFinanciero {
     constructor({idCliente, idContrato, tipo, categoria, monto, fecha}){
         this.idCliente = idCliente || null;
@@ -5,7 +7,7 @@ class MovimientoFinanciero {
         this.tipo = tipo;
         this.categoria = categoria;
         this.monto = monto; 
-        this.fecha = new Date(fecha);
+        this.fecha = aFechaLocal(fecha);
         this.validar();
     }
 

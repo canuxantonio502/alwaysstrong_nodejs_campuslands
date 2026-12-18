@@ -1,7 +1,9 @@
+import { aFechaLocal } from '../utils/formatters.js';
+
 class AlimentoDia{
     constructor({idPlanNutricional, fecha, nombreAlimento, calorias}){
         this.idPlanNutricional = idPlanNutricional;
-        this.fecha = new Date(fecha);
+        this.fecha = aFechaLocal(fecha);
         this.nombreAlimento = nombreAlimento;
         this.calorias = calorias;
         this.validar();

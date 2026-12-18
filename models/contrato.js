@@ -1,11 +1,13 @@
+import { aFechaLocal } from '../utils/formatters.js';
+
 class Contrato {
     constructor({idCliente, idPlan, condiciones, precio, fechaInicio, fechaFin, estado}){
         this.idCliente = idCliente;
         this.idPlan = idPlan;
         this.condiciones = condiciones;
         this.precio = precio;
-        this.fechaInicio = fechaInicio ? new Date(fechaInicio) : null;
-        this.fechaFin = fechaFin ? new Date(fechaFin) : null;
+        this.fechaInicio = fechaInicio ? aFechaLocal(fechaInicio) : null;
+        this.fechaFin = fechaFin ? aFechaLocal(fechaFin) : null;
         this.estado = estado;
         this.validar();
     }
