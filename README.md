@@ -32,7 +32,7 @@ Always-Strong resuelve la falta de un sistema centralizado para gestionar la ope
 - **Nutrición**: planes de alimentación por cliente/contrato, registro de alimentos por día con calorías, y reporte nutricional semanal.
 - **Finanzas**: registro de ingresos y egresos, y consulta de balance por cliente o por rango de fechas.
 - **Backup (Copia de seguridad)**: exportación completa o selectiva de las colecciones del sistema en formato JSON con timestamp ISO en la carpeta `/backups`.
-- **Restore (Restauración)**: recuperación de datos a partir de archivos de respaldo, con validación previa de compatibilidad de estructura/esquema y confirmación explícita del usuario bajo transacciones atómicas.
+- **Restore (Restauración)**: recuperación de datos a partir de archivos de respaldo, con validación previa de compatibilidad de estructura/esquema y confirmación explícita del usuario bajo transacciones atómicas. Restaurar una colección reemplaza su contenido, así que también hay que restaurar las colecciones que dependen de ella (por ejemplo, restaurar `clientes` exige restaurar también `contratos`, `movimientos_financieros` y todo lo que depende de los contratos); la app lo revisa antes de pedir confirmación.
 
 Las operaciones críticas (generación de contrato, cancelación de plan, registro de movimientos financieros, y restauración de respaldos) se ejecutan dentro de **transacciones reales de MySQL** (`BEGIN` / `COMMIT` / `ROLLBACK`), garantizando que nunca queden datos inconsistentes ante un error a mitad de camino.
 
@@ -131,7 +131,7 @@ Centraliza la construcción de un `Contrato` a partir de un cliente y un plan: c
 
 ## Consideraciones técnicas
 
-- **Transacciones reales**: implementadas en `services/contratoService.js` (cancelación de plan, con rollback de seguimientos asociados), `services/finanzasService.js` (registro de movimientos financieros) y `repositories/backupRepository.js` (restauración atómica de colecciones con desactivación/reactivación controlada de `FOREIGN_KEY_CHECKS` y rollback total ante cualquier falla).
+- **Transacciones reales**: implementadas en `services/contratoService.js` (cancelación de plan, con rollback de seguimientos asociados), `services/finanzasService.js` (registro de movimientos financieros) y `repositories/backupRepository.js` (restauración atómica de colecciones con las claves foráneas activas y rollback total ante cualquier falla).
 - **Validaciones por campo**: cada clase en `/models` valida tipo de dato, campos requeridos, formatos y rangos en su propio constructor, antes de que cualquier repository intente persistirla.
 - **Variables de entorno**: las credenciales de MySQL nunca se codifican directamente; se leen desde `.env` (excluido del control de versiones vía `.gitignore`).
 - **Conventional Commits**: el historial de commits sigue el formato `feat:`, `fix:`, `docs:`, `refactor:`, referenciando la historia de usuario correspondiente cuando aplica (p. ej. `feat: generación automática de contrato (HU-05)`).
