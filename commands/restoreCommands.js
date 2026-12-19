@@ -167,6 +167,16 @@ const menuRestore = async () => {
             }
         }
 
+        // Se revisa antes de pedir confirmación, para no ofrecer algo que de todos modos se va a rechazar.
+        const erroresSeleccion = restoreService.validarSeleccion(validacion.datosBackup, coleccionesARestaurar);
+        if (erroresSeleccion.length > 0) {
+            console.log(chalk.red.bold('\n✖ ESTA SELECCIÓN NO SE PUEDE RESTAURAR'));
+            erroresSeleccion.forEach((err, i) => console.log(chalk.red(`  ${i + 1}. ${err}`)));
+            console.log(chalk.gray('\nNo se modificó ningún dato en la base de datos.'));
+            await pausar();
+            continue;
+        }
+
         // 4. Preguntar confirmación explícita antes de ejecutar
         console.log(chalk.yellow.bold('\n⚠️  ADVERTENCIA DE SEGURIDAD:'));
         console.log(chalk.yellow('Esta acción reemplazará los datos actuales en las colecciones seleccionadas:'));

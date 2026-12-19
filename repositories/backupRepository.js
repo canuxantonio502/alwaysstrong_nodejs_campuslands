@@ -14,6 +14,16 @@ class BackupRepository {
             'alimentos_dia',
             'movimientos_financieros'
         ];
+        // Tablas que tienen claves foráneas hacia cada tabla (sale de sql/ddl.sql)
+        this.dependientesDirectos = {
+            clientes: ['contratos', 'movimientos_financieros'],
+            planes_entrenamiento: ['contratos'],
+            contratos: ['seguimientos', 'planes_nutricionales', 'movimientos_financieros'],
+            planes_nutricionales: ['alimentos_dia'],
+            seguimientos: [],
+            alimentos_dia: [],
+            movimientos_financieros: []
+        };
     }
 
     /**
@@ -22,6 +32,24 @@ class BackupRepository {
      */
     obtenerOrdenTopologico() {
         return [...this.ordenTopologico];
+    }
+
+    /**
+     * Tablas que dependen, directa o indirectamente, de una tabla. Vaciar la tabla
+     * sin vaciar también estas dejaría registros apuntando a filas que ya no existen.
+     * @param {string} coleccion
+     * @returns {string[]}
+     */
+    obtenerDependientes(coleccion) {
+        const encontrados = new Set();
+        const pendientes = [...(this.dependientesDirectos[coleccion] ?? [])];
+        while (pendientes.length > 0) {
+            const actual = pendientes.shift();
+            if (encontrados.has(actual)) continue;
+            encontrados.add(actual);
+            pendientes.push(...(this.dependientesDirectos[actual] ?? []));
+        }
+        return this.ordenTopologico.filter(col => encontrados.has(col));
     }
 
     /**
@@ -83,13 +111,22 @@ class BackupRepository {
      * @returns {Promise<Object>} Resumen de registros restaurados por colección
      */
     async restaurarColecciones(datosPorColeccion, coleccionesAProcesar) {
+        // Los nombres de tabla y de columna van dentro del SQL, así que solo se aceptan
+        // los que el proyecto conoce, aunque quien llame ya haya validado el archivo.
+        for (const col of coleccionesAProcesar) {
+            if (!this.ordenTopologico.includes(col)) {
+                throw new Error(`La colección '${col}' no se puede restaurar.`);
+            }
+        }
+
         const conn = await this.pool.getConnection();
         const resumen = {};
 
         try {
             await conn.beginTransaction();
-            // Deshabilitar temporalmente chequeo de claves foráneas para restaurar con seguridad
-            await conn.query('SET FOREIGN_KEY_CHECKS = 0');
+            // Las claves foráneas siguen activas: se borra en orden inverso y se inserta en orden,
+            // así que una restauración completa no las necesita apagadas, y si algo quedara
+            // apuntando a una fila que no existe, MySQL lo rechaza y se revierte todo.
 
             // 1. Limpieza en orden inverso de dependencias
             const ordenBorrado = [...this.ordenTopologico]
@@ -108,18 +145,26 @@ class BackupRepository {
                 const filas = datosPorColeccion[col] || [];
                 let contador = 0;
 
+                const [descripcion] = await conn.query(`DESCRIBE \`${col}\``);
+                const tiposPorColumna = new Map(descripcion.map(c => [c.Field, String(c.Type).toLowerCase()]));
+
                 for (const fila of filas) {
                     const columnas = Object.keys(fila);
                     if (columnas.length === 0) continue;
 
+                    const desconocidas = columnas.filter(campo => !tiposPorColumna.has(campo));
+                    if (desconocidas.length > 0) {
+                        throw new Error(`La colección '${col}' trae campos que no existen en la tabla: ${desconocidas.join(', ')}.`);
+                    }
+
+                    // Solo las columnas DATE se normalizan; un texto como "2026-09-25 subió de peso"
+                    // en comentarios debe quedar tal cual.
                     const valores = columnas.map(campo => {
-                        let val = fila[campo];
+                        const val = fila[campo];
                         if (val === undefined || val === null) return null;
-                        if (val instanceof Date) {
-                            return dayjs(val).format('YYYY-MM-DD');
-                        }
-                        if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}/.test(val)) {
-                            return dayjs(val).format('YYYY-MM-DD');
+                        if (tiposPorColumna.get(campo) === 'date' && (val instanceof Date || typeof val === 'string')) {
+                            const fecha = dayjs(val);
+                            return fecha.isValid() ? fecha.format('YYYY-MM-DD') : val;
                         }
                         return val;
                     });
@@ -135,14 +180,9 @@ class BackupRepository {
                 resumen[col] = contador;
             }
 
-            // Reactivar chequeo de claves foráneas y confirmar transacción
-            await conn.query('SET FOREIGN_KEY_CHECKS = 1');
             await conn.commit();
             return resumen;
         } catch (error) {
-            try {
-                await conn.query('SET FOREIGN_KEY_CHECKS = 1');
-            } catch (_) {}
             await conn.rollback();
             throw error;
         } finally {

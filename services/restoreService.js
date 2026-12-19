@@ -174,6 +174,39 @@ class RestoreService {
     }
 
     /**
+     * Revisa que una selección de colecciones se pueda restaurar sin romper relaciones.
+     * Restaurar una tabla la vacía primero, así que también deben restaurarse las tablas
+     * que dependen de ella; si no, quedarían contratos sin cliente o alimentos sin plan.
+     * @param {Object} datosBackup Contenido del respaldo
+     * @param {string[]} colecciones Colecciones elegidas
+     * @returns {string[]} Errores encontrados (vacío si la selección es válida)
+     */
+    validarSeleccion(datosBackup, colecciones) {
+        const errores = [];
+        const enArchivo = datosBackup?.colecciones ?? [];
+
+        for (const col of colecciones) {
+            if (!enArchivo.includes(col)) {
+                errores.push(`La colección '${col}' no está presente en el archivo de respaldo.`);
+            }
+        }
+
+        for (const col of colecciones) {
+            const faltantes = this.backupRepository.obtenerDependientes(col)
+                .filter(dep => !colecciones.includes(dep));
+            if (faltantes.length === 0) continue;
+
+            const noEstanEnArchivo = faltantes.filter(dep => !enArchivo.includes(dep));
+            const detalle = noEstanEnArchivo.length > 0
+                ? ` El archivo no incluye: ${noEstanEnArchivo.join(', ')}; usa un respaldo completo.`
+                : '';
+            errores.push(`Para restaurar '${col}' también hay que restaurar ${faltantes.join(', ')}, porque dependen de ella.${detalle}`);
+        }
+
+        return errores;
+    }
+
+    /**
      * Ejecuta la restauración de las colecciones seleccionadas en la base de datos
      * @param {Object} datosBackup Contenido del respaldo previamente validado
      * @param {string[]} [coleccionesAProcesar=null] Colecciones específicas a restaurar (null para todas las del archivo)
@@ -189,17 +222,21 @@ class RestoreService {
             colecciones = datosBackup.colecciones;
         }
 
-        // Validar que todas las colecciones a restaurar existan en el archivo
-        for (const col of colecciones) {
-            if (!datosBackup.colecciones.includes(col)) {
-                throw new Error(`La colección '${col}' no está presente en el archivo de respaldo.`);
-            }
+        const errores = this.validarSeleccion(datosBackup, colecciones);
+        if (errores.length > 0) {
+            throw new Error(errores.join(' '));
         }
 
-        const resultado = await this.backupRepository.restaurarColecciones(
-            datosBackup.datos,
-            colecciones
-        );
+        let resultado;
+        try {
+            resultado = await this.backupRepository.restaurarColecciones(datosBackup.datos, colecciones);
+        } catch (error) {
+            // Con las claves foráneas activas, MySQL rechaza filas que apuntan a registros inexistentes.
+            if (error.code === 'ER_NO_REFERENCED_ROW_2' || error.code === 'ER_ROW_IS_REFERENCED_2') {
+                throw new Error(`El respaldo tiene registros que apuntan a datos que no existen, así que no se restauró nada. Detalle de MySQL: ${error.sqlMessage ?? error.message}`);
+            }
+            throw error;
+        }
 
         const totalRegistros = Object.values(resultado).reduce((acc, curr) => acc + curr, 0);
 
