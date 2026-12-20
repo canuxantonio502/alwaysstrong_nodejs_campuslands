@@ -1,3 +1,9 @@
+-- Crea la base si no existe, para que el script funcione en un MySQL recién instalado.
+-- El nombre debe coincidir con DB_NAME en .env.
+CREATE DATABASE IF NOT EXISTS always_strong
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_0900_ai_ci;
+
 USE always_strong;
 
 CREATE TABLE IF NOT EXISTS clientes(
