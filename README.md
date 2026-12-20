@@ -62,9 +62,14 @@ npm install
 # 3. Configurar variables de entorno
 cp .env.example .env
 # Editar .env con host, usuario, contraseña y nombre de la base de datos
+# (los scripts de sql/ usan always_strong; si cambias DB_NAME, cámbialo también ahí)
 
-# 4. Crear la base de datos y las tablas
+# 4. Crear la base de datos y las tablas (crea always_strong si no existe)
 mysql -u root -p < sql/ddl.sql
+
+# 4.1 (Opcional) Cargar datos de prueba: 5 clientes, 4 planes, 7 contratos,
+#     seguimientos, nutrición y movimientos. Solo sobre una base recién creada.
+mysql -u root -p < sql/seed.sql
 
 # 5. Iniciar la aplicación
 npm start
