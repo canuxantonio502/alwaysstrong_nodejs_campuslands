@@ -4,8 +4,8 @@
 -- va en una transacción, no queda nada a medias.
 --
 -- Las reglas de la app se respetan: fecha_fin = fecha_inicio + duración del plan,
--- los ingresos llevan cliente y contrato, los egresos no, y los contratos cancelados
--- no tienen seguimientos (la cancelación los borra).
+-- los ingresos llevan cliente y contrato (del mismo cliente), los egresos no, y el
+-- contrato cancelado conserva sus seguimientos (cancelar solo cambia el estado).
 
 -- El archivo está en UTF-8. Sin esto, la consola mysql de Windows lo lee como cp850
 -- y guarda «MarÃ­a» en lugar de «María».
@@ -50,7 +50,9 @@ INSERT INTO seguimientos (id_seguimiento, id_contrato, fecha, peso, grasa_corpor
     (9, 3, '2026-10-19', 81.60, 20.40, 'Brazo 36 cm, pecho 105 cm', NULL, 'Mejoró la resistencia en circuito.'),
     (10, 3, '2026-11-02', 80.90, 19.80, 'Brazo 37 cm, pecho 105 cm', NULL, 'Sin novedades.'),
     (11, 3, '2026-11-16', 80.10, 19.10, 'Brazo 37 cm, pecho 106 cm', 'https://example.com/fotos/cliente3-semana7.jpg', 'Buen avance en definición.'),
-    (12, 4, '2026-12-07', 74.50, 24.00, 'Cintura 85 cm', NULL, 'Medición inicial; trabaja desde casa y pasa mucho tiempo sentado.');
+    (12, 4, '2026-12-07', 74.50, 24.00, 'Cintura 85 cm', NULL, 'Medición inicial; trabaja desde casa y pasa mucho tiempo sentado.'),
+    (13, 7, '2026-09-07', 96.20, 32.00, 'Cintura 106 cm', NULL, 'Medición inicial del plan de fuerza.'),
+    (14, 7, '2026-09-21', 95.80, 31.70, 'Cintura 105 cm', NULL, 'Canceló por viaje de trabajo; retomó después con el plan de iniciación.');
 
 -- El plan 3 no tiene fecha de fin: sirve para probar planes abiertos.
 INSERT INTO planes_nutricionales (id_plan_nutricional, id_contrato, fecha_inicio, fecha_fin) VALUES
