@@ -3,27 +3,34 @@ import FinanzasRepository from '../repositories/finanzasRepository.js';
 import MovimientoFinanciero from '../models/movimientoFinanciero.js';
 
 class FinanzasService{
-    constructor(){
-        this.finanzasRepository = new FinanzasRepository();
+    // El pool se puede inyectar para probar el servicio sin una base real.
+    constructor(finanzasRepository = new FinanzasRepository(), db = pool){
+        this.finanzasRepository = finanzasRepository;
+        this.db = db;
     }
 
     async registrarMovimiento(datosMovimiento){
-        const conn = await pool.getConnection();
+        // El modelo valida primero (tipo, monto, fecha, ids obligatorios), antes de abrir la conexión.
+        const movimiento = new MovimientoFinanciero(datosMovimiento);
+
+        const conn = await this.db.getConnection();
         try{
             await conn.beginTransaction();
 
-            // Primero necesitamos verificar la existencia del contrato referenciado
-            if(datosMovimiento.idContrato){
+            // El contrato debe existir y ser del mismo cliente: si no, el pago quedaría
+            // a nombre de un cliente y sumaría en el contrato de otro.
+            if(movimiento.idContrato){
                 const [contratos] = await conn.query(
-                    "SELECT id_contrato FROM contratos WHERE id_contrato = ?",
-                    [datosMovimiento.idContrato]
+                    "SELECT id_contrato, id_cliente FROM contratos WHERE id_contrato = ?",
+                    [movimiento.idContrato]
                 );
                 if(!contratos.length){
-                    throw new Error(`No existe un contrato con ID ${datosMovimiento.idContrato}.`);
+                    throw new Error(`No existe un contrato con ID ${movimiento.idContrato}.`);
+                }
+                if(Number(contratos[0].id_cliente) !== Number(movimiento.idCliente)){
+                    throw new Error(`El contrato ${movimiento.idContrato} no pertenece al cliente ${movimiento.idCliente}.`);
                 }
             }
-
-            const movimiento = new MovimientoFinanciero(datosMovimiento);
 
             const id = await this.finanzasRepository.crear(movimiento, conn);
 
