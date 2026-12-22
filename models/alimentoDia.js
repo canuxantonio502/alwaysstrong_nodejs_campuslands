@@ -23,14 +23,3 @@ class AlimentoDia{
 }
 
 export default AlimentoDia;
-
-/*
-const alimento = new AlimentoDia({
-    idPlanNutricional: 1,
-    fecha: '2026-09-25',
-    nombreAlimento: "Plátanos",
-    calorias: 89
-})
-
-console.log("Clase AlimentoDia creada exitosamente: ", alimento);
-*/

@@ -35,15 +35,3 @@ class MovimientoFinanciero {
 }
 
 export default MovimientoFinanciero;
-
-
-/*
-const movimiento = new MovimientoFinanciero({
-    tipo: 'ingreso',
-    categoria: 'cuota semanal',
-    monto: 400,
-    fecha: '2026-09-10'
-})
-
-console.log(movimiento);
-*/

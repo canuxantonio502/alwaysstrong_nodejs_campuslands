@@ -3,23 +3,14 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import FinanzasRepository from '../repositories/finanzasRepository.js';
 import FinanzasService from '../services/finanzasService.js';
-import { formatoFechaVisible } from '../utils/formatters.js';
-
-const pausar = async () => {
-    console.log('\n');
-    await inquirer.prompt([{ type: 'input', name: 'enter', message: `Presiona ${chalk.green('ENTER')} para continuar...` }]);
-};
+import { formatoFechaVisible, formatoMoneda } from '../utils/formatters.js';
+import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuFinanzas = async () => {
     let salir = false;
 
     while (!salir) {
-        console.clear();
-        console.log(chalk.blue.bold('============================================'));
-        console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-        console.log(chalk.blue.bold('=------------------------------------------='));
-        console.log(chalk.blue.bold(`=          GESTIÓN DE MOVIMIENTOS          =`));
-        console.log(chalk.blue.bold('============================================'));
+        encabezado('GESTIÓN DE MOVIMIENTOS');
         const { opcion } = await inquirer.prompt([
             {
                 type: 'select',
@@ -40,12 +31,7 @@ const mostrarMenuFinanzas = async () => {
 
         switch (opcion) {
             case 'ingreso': {
-                console.clear();
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold(`=            REGISTRO DE INGRESO           =`));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('REGISTRO DE INGRESO');
                 const datos = await inquirer.prompt([
                     { type: 'number', name: 'idCliente', message: 'ID del cliente: ' },
                     { type: 'number', name: 'idContrato', message: 'ID del contrato: ' },
@@ -65,12 +51,7 @@ const mostrarMenuFinanzas = async () => {
             }
 
             case 'egreso': {
-                console.clear();
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold(`=            REGISTRO DE EGRESO            =`));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('REGISTRO DE EGRESO');
                 const datos = await inquirer.prompt([
                     { type: 'input', name: 'categoria', message: 'Categoría (suplementos, servicios, gastos operativos...): ' },
                     { type: 'number', name: 'monto', message: 'Monto: ' },
@@ -89,12 +70,7 @@ const mostrarMenuFinanzas = async () => {
             }
 
             case 'listar': {
-                console.clear();
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold(`=          LISTADO DE MOVIMIENTOS          =`));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('LISTADO DE MOVIMIENTOS');
                 const finanzasRepository = new FinanzasRepository();
                 const movimientos = await finanzasRepository.listar();
                 const table = new Table({
@@ -103,7 +79,7 @@ const mostrarMenuFinanzas = async () => {
                 movimientos.forEach(m => table.push([
                     m.id_movimiento,
                     m.tipo === 'ingreso' ? chalk.green(m.tipo) : chalk.red(m.tipo),
-                    m.categoria, m.monto, formatoFechaVisible(m.fecha), m.id_cliente ?? '-', m.id_contrato ?? '-'
+                    m.categoria, formatoMoneda(m.monto), formatoFechaVisible(m.fecha), m.id_cliente ?? '-', m.id_contrato ?? '-'
                 ]));
                 console.log(table.toString());
                 await pausar();
@@ -111,12 +87,7 @@ const mostrarMenuFinanzas = async () => {
             }
 
             case 'balanceCliente': {
-                console.clear();
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold(`=            BALANCE POR CLIENTE           =`));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('BALANCE POR CLIENTE');
                 const { idCliente } = await inquirer.prompt([{
                     type: 'number',
                     name: 'idCliente',
@@ -124,21 +95,16 @@ const mostrarMenuFinanzas = async () => {
                 }]);
                 const finanzasRepository = new FinanzasRepository();
                 const balance = await finanzasRepository.balancePorCliente(idCliente);
-                console.log(chalk.blue(`Ingresos: Q${balance.total_ingresos ?? 0}`));
-                console.log(chalk.blue(`Egresos:  Q${balance.total_egresos ?? 0}`));
+                console.log(chalk.blue(`Ingresos: ${formatoMoneda(balance.total_ingresos)}`));
+                console.log(chalk.blue(`Egresos:  ${formatoMoneda(balance.total_egresos)}`));
                 const color = (balance.balance ?? 0) >= 0 ? chalk.green : chalk.red;
-                console.log(color(`Balance:  Q${balance.balance ?? 0}`));
+                console.log(color(`Balance:  ${formatoMoneda(balance.balance)}`));
                 await pausar();
                 break;
             }
 
             case 'balanceFecha': {
-                console.clear();
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold(`=             BALANCE POR FECHA            =`));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('BALANCE POR FECHA');
                 const { desde, hasta } = await inquirer.prompt([
                     { 
                         type: 'input',
@@ -151,12 +117,17 @@ const mostrarMenuFinanzas = async () => {
                         message: 'Hasta (AAAA-MM-DD): '
                     }
                 ]);
-                const finanzasRepository = new FinanzasRepository();
-                const balance = await finanzasRepository.balancePorFecha(desde, hasta);
-                console.log(chalk.blue(`Ingresos: Q${balance.total_ingresos ?? 0}`));
-                console.log(chalk.blue(`Egresos:  Q${balance.total_egresos ?? 0}`));
-                const color = (balance.balance ?? 0) >= 0 ? chalk.green : chalk.red;
-                console.log(color(`Balance:  Q${balance.balance ?? 0}`));
+                // Una fecha mal escrita lanza un error; sin el try, cerraría la app entera.
+                try {
+                    const finanzasRepository = new FinanzasRepository();
+                    const balance = await finanzasRepository.balancePorFecha(desde, hasta);
+                    console.log(chalk.blue(`Ingresos: ${formatoMoneda(balance.total_ingresos)}`));
+                    console.log(chalk.blue(`Egresos:  ${formatoMoneda(balance.total_egresos)}`));
+                    const color = (balance.balance ?? 0) >= 0 ? chalk.green : chalk.red;
+                    console.log(color(`Balance:  ${formatoMoneda(balance.balance)}`));
+                } catch (error) {
+                    console.log(chalk.red(error.message));
+                }
                 await pausar();
                 break;
             }

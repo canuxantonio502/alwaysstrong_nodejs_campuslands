@@ -1,15 +1,10 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import ExportService from '../services/exportService.js';
-import { pausar } from '../utils/consola.js';
+import { pausar, encabezado } from '../utils/consola.js';
 
 const generarRespaldoProgreso = async () => {
-    console.clear();
-    console.log(chalk.blue.bold('============================================'));
-    console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-    console.log(chalk.blue.bold('=------------------------------------------='));
-    console.log(chalk.blue.bold('=           RESPALDO DE PROGRESO           ='));
-    console.log(chalk.blue.bold('============================================'));
+    encabezado('RESPALDO DE PROGRESO');
 
     const { idONombre } = await inquirer.prompt([
         { type: 'input', name: 'idONombre', message: 'ID o nombre del cliente: ' }

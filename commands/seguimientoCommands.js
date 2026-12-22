@@ -5,22 +5,13 @@ import SeguimientoRepository from '../repositories/seguimientoRepository.js';
 import ContratoRepository from '../repositories/contratoRepository.js';
 import Seguimiento from '../models/seguimiento.js';
 import { formatoFechaVisible } from '../utils/formatters.js';
-
-const pausar = async () => {
-    console.log('\n');
-    await inquirer.prompt([{ type: 'input', name: 'enter', message: `Presiona ${chalk.green('ENTER')} para continuar...` }]);
-};
+import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuSeguimiento = async () => {
     let salir = false;
 
     while (!salir) {
-        console.clear();
-        console.log(chalk.blue.bold('============================================'));
-        console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-        console.log(chalk.blue.bold('=------------------------------------------='));
-        console.log(chalk.blue.bold(`=          GESTIÓN DE SEGUIMIENTOS         =`));
-        console.log(chalk.blue.bold('============================================'));
+        encabezado('GESTIÓN DE SEGUIMIENTOS');
         const { opcion } = await inquirer.prompt([
             {
                 type: 'select',
@@ -39,12 +30,7 @@ const mostrarMenuSeguimiento = async () => {
 
         switch (opcion) {
             case 'crear': {
-                console.clear();
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold(`=            REGISTRO DE AVANCE            =`));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('REGISTRO DE AVANCE');
                 const { idContrato } = await inquirer.prompt([{ type: 'number', name: 'idContrato', message: 'ID del contrato: ' }]);
 
                 // vALIDAMOS LA EXISTENCIA DEL CONTRATO ANTES DE LA INSERCIÓN
@@ -75,12 +61,7 @@ const mostrarMenuSeguimiento = async () => {
             }
 
             case 'listar': {
-                console.clear();
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold(`=            PROCESO CRONOLÓGICO           =`));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('PROCESO CRONOLÓGICO');
                 const { idContrato } = await inquirer.prompt([{ type: 'number', name: 'idContrato', message: 'ID del contrato: ' }]);
                 const seguimientoRepository = new SeguimientoRepository();
                 const todos = await seguimientoRepository.listar();
@@ -97,12 +78,7 @@ const mostrarMenuSeguimiento = async () => {
             }
 
             case 'eliminar': {
-                console.clear();
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold(`=             ELIMINAR REGISTRO            =`));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('ELIMINAR REGISTRO');
                 const { idSeguimiento } = await inquirer.prompt([{ type: 'number', name: 'idSeguimiento', message: 'ID del registro a eliminar: ' }]);
                 try {
                     const seguimientoRepository = new SeguimientoRepository();
