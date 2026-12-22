@@ -4,6 +4,7 @@ import Table from 'cli-table3'
 import PlanEntrenamientoRepository from '../repositories/planRepository.js';
 import Plan from '../models/planEntrenamiento.js'
 import asignarPlanACliente from './asignarContrato.js';
+import { formatoMoneda } from '../utils/formatters.js';
 import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuPlanes = async () => {
@@ -133,7 +134,7 @@ const mostrarMenuPlanes = async () => {
                         plan.nombre,
                         plan.duracion_semanas,
                         plan.nivel,
-                        plan.precio_base
+                        formatoMoneda(plan.precio_base)
                     ]);
                 });
 

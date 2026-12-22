@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import ClienteRepository from '../repositories/clienteRepository.js';
 import PlanRepository from '../repositories/planRepository.js';
 import ContratoService from '../services/contratoService.js';
+import { formatoMoneda } from '../utils/formatters.js';
 
 const asignarPlanACliente = async () => {
     const clientes = await new ClienteRepository().listar();
@@ -29,7 +30,7 @@ const asignarPlanACliente = async () => {
             name: 'idPlan',
             message: 'Seleccione el plan:',
             choices: planes.map(plan => ({
-                name: `${plan.nombre} - ${plan.nivel} - $${plan.precio_base}`,
+                name: `${plan.nombre} - ${plan.nivel} - ${formatoMoneda(plan.precio_base)}`,
                 value: plan.id_plan,
             })),
         },

@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3'
 import ContratoRepository from '../repositories/contratoRepository.js';
 import ContratoService from '../services/contratoService.js';
-import { formatoFechaVisible } from '../utils/formatters.js';
+import { formatoFechaVisible, formatoMoneda } from '../utils/formatters.js';
 import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuContratos = async () => {
@@ -83,7 +83,7 @@ const mostrarMenuContratos = async () => {
                         contrato.id_cliente,
                         contrato.id_plan,
                         contrato.condiciones,
-                        contrato.precio,
+                        formatoMoneda(contrato.precio),
                         formatoFechaVisible(contrato.fecha_fin),
                         contrato.estado
                     ]);

@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import FinanzasRepository from '../repositories/finanzasRepository.js';
 import FinanzasService from '../services/finanzasService.js';
-import { formatoFechaVisible } from '../utils/formatters.js';
+import { formatoFechaVisible, formatoMoneda } from '../utils/formatters.js';
 import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuFinanzas = async () => {
@@ -79,7 +79,7 @@ const mostrarMenuFinanzas = async () => {
                 movimientos.forEach(m => table.push([
                     m.id_movimiento,
                     m.tipo === 'ingreso' ? chalk.green(m.tipo) : chalk.red(m.tipo),
-                    m.categoria, m.monto, formatoFechaVisible(m.fecha), m.id_cliente ?? '-', m.id_contrato ?? '-'
+                    m.categoria, formatoMoneda(m.monto), formatoFechaVisible(m.fecha), m.id_cliente ?? '-', m.id_contrato ?? '-'
                 ]));
                 console.log(table.toString());
                 await pausar();
@@ -95,10 +95,10 @@ const mostrarMenuFinanzas = async () => {
                 }]);
                 const finanzasRepository = new FinanzasRepository();
                 const balance = await finanzasRepository.balancePorCliente(idCliente);
-                console.log(chalk.blue(`Ingresos: Q${balance.total_ingresos ?? 0}`));
-                console.log(chalk.blue(`Egresos:  Q${balance.total_egresos ?? 0}`));
+                console.log(chalk.blue(`Ingresos: ${formatoMoneda(balance.total_ingresos)}`));
+                console.log(chalk.blue(`Egresos:  ${formatoMoneda(balance.total_egresos)}`));
                 const color = (balance.balance ?? 0) >= 0 ? chalk.green : chalk.red;
-                console.log(color(`Balance:  Q${balance.balance ?? 0}`));
+                console.log(color(`Balance:  ${formatoMoneda(balance.balance)}`));
                 await pausar();
                 break;
             }
@@ -121,10 +121,10 @@ const mostrarMenuFinanzas = async () => {
                 try {
                     const finanzasRepository = new FinanzasRepository();
                     const balance = await finanzasRepository.balancePorFecha(desde, hasta);
-                    console.log(chalk.blue(`Ingresos: Q${balance.total_ingresos ?? 0}`));
-                    console.log(chalk.blue(`Egresos:  Q${balance.total_egresos ?? 0}`));
+                    console.log(chalk.blue(`Ingresos: ${formatoMoneda(balance.total_ingresos)}`));
+                    console.log(chalk.blue(`Egresos:  ${formatoMoneda(balance.total_egresos)}`));
                     const color = (balance.balance ?? 0) >= 0 ? chalk.green : chalk.red;
-                    console.log(color(`Balance:  Q${balance.balance ?? 0}`));
+                    console.log(color(`Balance:  ${formatoMoneda(balance.balance)}`));
                 } catch (error) {
                     console.log(chalk.red(error.message));
                 }
