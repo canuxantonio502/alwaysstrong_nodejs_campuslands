@@ -4,28 +4,13 @@ import Table from 'cli-table3'
 import ContratoRepository from '../repositories/contratoRepository.js';
 import ContratoService from '../services/contratoService.js';
 import { formatoFechaVisible } from '../utils/formatters.js';
-
-const pausar = async () => {
-    console.log('\n');
-    await inquirer.prompt([
-        {
-            type: 'input',
-            name: 'enter',
-            message: `Presiona ${chalk.green('ENTER')} para continuar...`
-        }
-    ]);
-}
+import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuContratos = async () => {
     let salir = false;
 
     while (!salir) {
-        console.clear();
-        console.log(chalk.blue.bold('============================================'));
-        console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-        console.log(chalk.blue.bold('=------------------------------------------='));
-        console.log(chalk.blue.bold('=            GESTIÓN DE CONTRATOS          ='));
-        console.log(chalk.blue.bold('============================================'));
+        encabezado('GESTIÓN DE CONTRATOS');
 
         const { opcion } = await inquirer.prompt([
             {
@@ -46,12 +31,7 @@ const mostrarMenuContratos = async () => {
         switch (opcion) {
 
             case 'buscar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=            BÚSQUEDA DE CONTRATO          ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('BÚSQUEDA DE CONTRATO');
                 const { idContrato } = await inquirer.prompt([
                     {
                         type: 'number',
@@ -71,17 +51,11 @@ const mostrarMenuContratos = async () => {
                 break;
 
             case 'listar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=            LISTADO DE CONTRATOS          ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('LISTADO DE CONTRATOS');
 
                 const contratoRepository = new ContratoRepository();
                 const listaContratos = await contratoRepository.listar();
 
-                // console.log(listaPlanes);
 
                 // 1. Inicializar la tabla definiendo los encabezados con color
                 const table = new Table({
@@ -122,12 +96,7 @@ const mostrarMenuContratos = async () => {
                 break;
 
             case 'actualizar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=         ACTUALIZACIÓN DE CONTRATO        ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('ACTUALIZACIÓN DE CONTRATO');
                 const { idContratoUP } = await inquirer.prompt([
                     {
                         type: 'number',
@@ -159,12 +128,7 @@ const mostrarMenuContratos = async () => {
                 await pausar();
                 break;
             case 'eliminar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=          CANCELACIÓN DE CONTRATO         ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('CANCELACIÓN DE CONTRATO');
                 const { idContratoDE } = await inquirer.prompt([
                     { 
                         type: 'number',

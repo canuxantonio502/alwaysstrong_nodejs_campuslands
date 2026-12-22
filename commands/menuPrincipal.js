@@ -10,26 +10,13 @@ import pool from '../config/database.js';
 import generarRespaldoProgreso from './exportCommands.js';
 import menuBackup from './backupCommands.js';
 import menuRestore from './restoreCommands.js';
-
-const pausar = async () => {
-    console.log('\n');
-    await inquirer.prompt([
-        {
-            type: 'input',
-            name: 'enter',
-            message: `Presiona ${chalk.green('ENTER')} para continuar...`
-        }
-    ]);
-}
+import { encabezado } from '../utils/consola.js';
 
 const mostrarMenuPrincipal = async () => {
     let salir = false;
 
     while(!salir){
-        console.clear();
-        console.log(chalk.blue.bold('============================================'));
-        console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-        console.log(chalk.blue.bold('============================================'));
+        encabezado();
 
         const { opcion } = await inquirer.prompt([
             {

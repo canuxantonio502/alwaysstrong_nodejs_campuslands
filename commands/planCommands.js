@@ -4,28 +4,13 @@ import Table from 'cli-table3'
 import PlanEntrenamientoRepository from '../repositories/planRepository.js';
 import Plan from '../models/planEntrenamiento.js'
 import asignarPlanACliente from './asignarContrato.js';
-
-const pausar = async () => {
-    console.log('\n');
-    await inquirer.prompt([
-        {
-            type: 'input',
-            name: 'enter',
-            message: `Presiona ${chalk.green('ENTER')} para continuar...`
-        }
-    ]);
-}
+import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuPlanes = async () => {
     let salir = false;
 
     while(!salir){
-        console.clear();
-        console.log(chalk.blue.bold('============================================'));
-        console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-        console.log(chalk.blue.bold('=------------------------------------------='));
-        console.log(chalk.blue.bold('=             GESTIÓN DE PLANES            ='));
-        console.log(chalk.blue.bold('============================================'));
+        encabezado('GESTIÓN DE PLANES');
 
         const { opcion } = await inquirer.prompt([
             {
@@ -48,12 +33,7 @@ const mostrarMenuPlanes = async () => {
 
         switch(opcion){
             case 'crear':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=          CREACIÓN DE NUEVO PLAN          ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('CREACIÓN DE NUEVO PLAN');
 
                 const nuevoPlan = await inquirer.prompt([
                     {
@@ -103,12 +83,7 @@ const mostrarMenuPlanes = async () => {
                 break;
 
             case 'buscar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=              BÚSQUEDA DE PLAN            ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('BÚSQUEDA DE PLAN');
                 const { idPlan } = await inquirer.prompt([
                     {
                         type: 'number',
@@ -128,17 +103,11 @@ const mostrarMenuPlanes = async () => {
                 break;
 
             case 'listar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=             LISTADO DE PLANES            ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('LISTADO DE PLANES');
                 
                 const planRepository = new PlanEntrenamientoRepository();
                 const listaPlanes = await planRepository.listar();
 
-                // console.log(listaPlanes);
 
                 // 1. Inicializar la tabla definiendo los encabezados con color
                 const table = new Table({
@@ -174,12 +143,7 @@ const mostrarMenuPlanes = async () => {
                 await pausar();
                 break;
             case 'actualizar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=            ACTUALIZACIÓN PLAN            ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('ACTUALIZACIÓN PLAN');
                 const { idPlanUP } = await inquirer.prompt([
                     {
                         type: 'number',
@@ -227,12 +191,7 @@ const mostrarMenuPlanes = async () => {
                 await pausar();
                 break;
             case 'eliminar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=            ELIMINACIÓN DE PLAN           ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('ELIMINACIÓN DE PLAN');
                 const { idPlanDE } = await inquirer.prompt([
                     {
                         type: 'number',
