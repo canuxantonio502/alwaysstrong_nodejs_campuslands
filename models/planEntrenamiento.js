@@ -29,17 +29,3 @@ class PlanEntrenamiento {
 }
 
 export default PlanEntrenamiento;
-
-
-/*
-Prueba de creación de la clase:
-const plan = new PlanEntrenamiento({
-    nombre: "Espartano",
-    duracionSemanas: 15,
-    metasFisicas: "Esculpido y remarque muscular",
-    nivel: "avanzado",
-    precioBase: 5000
-});
-
-console.log("Clase creada exitosamente: ", plan);
-*/

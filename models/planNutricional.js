@@ -19,14 +19,3 @@ class PlanNutricional{
 }
 
 export default PlanNutricional;
-
-
-/*
-const plan = new PlanNutricional({
-    idContrato: 1,
-    fechaInicio: '2025-08-09',
-    fechaFin: '2025-08-10'
-})
-
-console.log("Clase PlanNutricional creada exitosamente: ", plan);
-*/
