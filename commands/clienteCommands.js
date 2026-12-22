@@ -3,28 +3,13 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import ClienteRepository from '../repositories/clienteRepository.js';
 import Cliente from '../models/cliente.js';
-
-const pausar = async () => {
-    console.log('\n');
-    await inquirer.prompt([
-        {
-            type: 'input',
-            name: 'enter',
-            message: `Presiona ${chalk.green('ENTER')} para continuar...`
-        }
-    ]);
-}
+import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuCliente = async () => {
     let salir = false;
 
     while (!salir) {
-        console.clear();
-        console.log(chalk.blue.bold('============================================'));
-        console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-        console.log(chalk.blue.bold('=------------------------------------------='));
-        console.log(chalk.blue.bold('=            GESTIÓN DE CLIENTES           ='));
-        console.log(chalk.blue.bold('============================================'));
+        encabezado('GESTIÓN DE CLIENTES');
 
         const { opcion } = await inquirer.prompt([
             {
@@ -45,12 +30,7 @@ const mostrarMenuCliente = async () => {
 
         switch (opcion) {
             case 'crear':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=         CREACIÓN DE NUEVO CLIENTE        ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('CREACIÓN DE NUEVO CLIENTE');
 
                 const nuevoCliente = await inquirer.prompt([
                     {
@@ -86,12 +66,7 @@ const mostrarMenuCliente = async () => {
                 break;
 
             case 'buscar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=            BÚSQUEDA DE CLIENTE           ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('BÚSQUEDA DE CLIENTE');
                 const { idCliente } = await inquirer.prompt([
                     {
                         type: 'number',
@@ -111,17 +86,11 @@ const mostrarMenuCliente = async () => {
                 break;
 
             case 'listar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=            LISTADO DE CLIENTES           ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('LISTADO DE CLIENTES');
 
                 const clienteRepository = new ClienteRepository();
                 const listaClientes = await clienteRepository.listar();
 
-                // console.log(listaClientes);
 
                 // 1. Inicializar la tabla definiendo los encabezados con color
                 const table = new Table({
@@ -155,12 +124,7 @@ const mostrarMenuCliente = async () => {
 
                 break;
             case 'actualizar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=         ACTUALIZACIÓN DE CLIENTE         ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('ACTUALIZACIÓN DE CLIENTE');
                 const { idClienteUP } = await inquirer.prompt([
                     {
                         type: 'number',
@@ -208,12 +172,7 @@ const mostrarMenuCliente = async () => {
                 await pausar();
                 break;
             case 'eliminar':
-                console.clear()
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold('=          ELIMINACIÓN DE CLIENTE          ='));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('ELIMINACIÓN DE CLIENTE');
                 const { idClienteDE } = await inquirer.prompt([
                     {
                         type: 'number',

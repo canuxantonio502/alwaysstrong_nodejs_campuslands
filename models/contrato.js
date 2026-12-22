@@ -27,19 +27,3 @@ class Contrato {
 }
 
 export default Contrato;
-
-
-/*
-const contract = new Contrato({
-    idCliente: 1,
-    idPlan: 1,
-    condiciones: "Entrenar los días especificados...",
-    precio: 250,
-    fechaInicio: new Date(),
-    fechaFin: null,
-    estado: "activo"
-});
-
-console.log("Contrato creado exitosamente: ", contract);
-*/
-

@@ -33,18 +33,3 @@ class Seguimiento{
 }
 
 export default Seguimiento;
-
-
-/*
-const seguimiento = new Seguimiento({
-    idContrato: 3,
-    fecha: '2025-09-25',
-    peso: 150,
-    grasaCorporal: 45,
-    medidas: 'Altura...',
-    fotoUrl: 'https://...',
-    comentarios: 'Seguimiento de muestra...'
-})
-
-console.log("Seguimiento creado con exito: ", seguimiento);
-*/

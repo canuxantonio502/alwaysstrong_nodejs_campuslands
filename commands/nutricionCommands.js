@@ -5,22 +5,13 @@ import NutricionRepository from '../repositories/nutricionRepository.js';
 import NutricionService from '../services/nutricionService.js';
 import PlanNutricional from '../models/planNutricional.js';
 import { formatoFechaVisible } from '../utils/formatters.js';
-
-const pausar = async () => {
-    console.log('\n');
-    await inquirer.prompt([{ type: 'input', name: 'enter', message: `Presiona ${chalk.green('ENTER')} para continuar...` }]);
-};
+import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuNutricion = async () => {
     let salir = false;
 
     while (!salir) {
-        console.clear();
-        console.log(chalk.blue.bold('============================================'));
-        console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-        console.log(chalk.blue.bold('=------------------------------------------='));
-        console.log(chalk.blue.bold(`=           GESTIÓN DE NUTRICIÓN           =`));
-        console.log(chalk.blue.bold('============================================'));
+        encabezado('GESTIÓN DE NUTRICIÓN');
         const { opcion } = await inquirer.prompt([
             {
                 type: 'select',
@@ -39,12 +30,7 @@ const mostrarMenuNutricion = async () => {
 
         switch (opcion) {
             case 'crearPlan': {
-                console.clear();
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold(`=          CREAR PLAN NUTRICIONAL          =`));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('CREAR PLAN NUTRICIONAL');
                 const datos = await inquirer.prompt([
                     {
                         type: 'number',
@@ -75,12 +61,7 @@ const mostrarMenuNutricion = async () => {
             }
 
             case 'crearAlimento': {
-                console.clear();
-                console.log(chalk.blue.bold('============================================'));
-                console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-                console.log(chalk.blue.bold('=------------------------------------------='));
-                console.log(chalk.blue.bold(`=            REGISTRAR ALIMENTO            =`));
-                console.log(chalk.blue.bold('============================================'));
+                encabezado('REGISTRAR ALIMENTO');
                 const datos = await inquirer.prompt([
                     {
                         type: 'number',
@@ -115,12 +96,7 @@ const mostrarMenuNutricion = async () => {
             }
 
             case 'reporte': {
-        console.clear();
-        console.log(chalk.blue.bold('============================================'));
-        console.log(chalk.blue.bold('=             GYM ALWAYS STRONG            ='));
-        console.log(chalk.blue.bold('=------------------------------------------='));
-        console.log(chalk.blue.bold(`=        REPORTE NUTRICIONAL SEMANAL       =`));
-        console.log(chalk.blue.bold('============================================'));
+                encabezado('REPORTE NUTRICIONAL SEMANAL');
                 const datos = await inquirer.prompt([
                     {
                         type: 'number',
@@ -138,17 +114,22 @@ const mostrarMenuNutricion = async () => {
                         message: 'Hasta (AAAA-MM-DD): '
                     }
                 ]);
-                const nutricionRepository = new NutricionRepository();
-                const filas = await nutricionRepository.reporteSemanal(datos.idPlanNutricional, datos.desde, datos.hasta);
+                // Una fecha mal escrita lanza un error; sin el try, cerraría la app entera.
+                try {
+                    const nutricionRepository = new NutricionRepository();
+                    const filas = await nutricionRepository.reporteSemanal(datos.idPlanNutricional, datos.desde, datos.hasta);
 
-                if (!filas.length) {
-                    console.log(chalk.yellow('No hay registros de alimentos para ese rango.'));
-                } else {
-                    const table = new Table({ head: [chalk.cyan.bold('Fecha'), chalk.cyan.bold('Calorías del día')] });
-                    filas.forEach(f => table.push([formatoFechaVisible(f.fecha), f.total_calorias]));
-                    console.log(table.toString());
-                    const promedio = filas.reduce((sum, f) => sum + Number(f.total_calorias), 0) / filas.length;
-                    console.log(chalk.blue(`Promedio diario: ${promedio.toFixed(2)} kcal`));
+                    if (!filas.length) {
+                        console.log(chalk.yellow('No hay registros de alimentos para ese rango.'));
+                    } else {
+                        const table = new Table({ head: [chalk.cyan.bold('Fecha'), chalk.cyan.bold('Calorías del día')] });
+                        filas.forEach(f => table.push([formatoFechaVisible(f.fecha), f.total_calorias]));
+                        console.log(table.toString());
+                        const promedio = filas.reduce((sum, f) => sum + Number(f.total_calorias), 0) / filas.length;
+                        console.log(chalk.blue(`Promedio diario: ${promedio.toFixed(2)} kcal`));
+                    }
+                } catch (error) {
+                    console.log(chalk.red(error.message));
                 }
                 await pausar();
                 break;
