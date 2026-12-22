@@ -114,17 +114,22 @@ const mostrarMenuNutricion = async () => {
                         message: 'Hasta (AAAA-MM-DD): '
                     }
                 ]);
-                const nutricionRepository = new NutricionRepository();
-                const filas = await nutricionRepository.reporteSemanal(datos.idPlanNutricional, datos.desde, datos.hasta);
+                // Una fecha mal escrita lanza un error; sin el try, cerraría la app entera.
+                try {
+                    const nutricionRepository = new NutricionRepository();
+                    const filas = await nutricionRepository.reporteSemanal(datos.idPlanNutricional, datos.desde, datos.hasta);
 
-                if (!filas.length) {
-                    console.log(chalk.yellow('No hay registros de alimentos para ese rango.'));
-                } else {
-                    const table = new Table({ head: [chalk.cyan.bold('Fecha'), chalk.cyan.bold('Calorías del día')] });
-                    filas.forEach(f => table.push([formatoFechaVisible(f.fecha), f.total_calorias]));
-                    console.log(table.toString());
-                    const promedio = filas.reduce((sum, f) => sum + Number(f.total_calorias), 0) / filas.length;
-                    console.log(chalk.blue(`Promedio diario: ${promedio.toFixed(2)} kcal`));
+                    if (!filas.length) {
+                        console.log(chalk.yellow('No hay registros de alimentos para ese rango.'));
+                    } else {
+                        const table = new Table({ head: [chalk.cyan.bold('Fecha'), chalk.cyan.bold('Calorías del día')] });
+                        filas.forEach(f => table.push([formatoFechaVisible(f.fecha), f.total_calorias]));
+                        console.log(table.toString());
+                        const promedio = filas.reduce((sum, f) => sum + Number(f.total_calorias), 0) / filas.length;
+                        console.log(chalk.blue(`Promedio diario: ${promedio.toFixed(2)} kcal`));
+                    }
+                } catch (error) {
+                    console.log(chalk.red(error.message));
                 }
                 await pausar();
                 break;

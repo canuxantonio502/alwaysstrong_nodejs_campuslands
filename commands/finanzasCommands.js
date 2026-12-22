@@ -117,12 +117,17 @@ const mostrarMenuFinanzas = async () => {
                         message: 'Hasta (AAAA-MM-DD): '
                     }
                 ]);
-                const finanzasRepository = new FinanzasRepository();
-                const balance = await finanzasRepository.balancePorFecha(desde, hasta);
-                console.log(chalk.blue(`Ingresos: Q${balance.total_ingresos ?? 0}`));
-                console.log(chalk.blue(`Egresos:  Q${balance.total_egresos ?? 0}`));
-                const color = (balance.balance ?? 0) >= 0 ? chalk.green : chalk.red;
-                console.log(color(`Balance:  Q${balance.balance ?? 0}`));
+                // Una fecha mal escrita lanza un error; sin el try, cerraría la app entera.
+                try {
+                    const finanzasRepository = new FinanzasRepository();
+                    const balance = await finanzasRepository.balancePorFecha(desde, hasta);
+                    console.log(chalk.blue(`Ingresos: Q${balance.total_ingresos ?? 0}`));
+                    console.log(chalk.blue(`Egresos:  Q${balance.total_egresos ?? 0}`));
+                    const color = (balance.balance ?? 0) >= 0 ? chalk.green : chalk.red;
+                    console.log(color(`Balance:  Q${balance.balance ?? 0}`));
+                } catch (error) {
+                    console.log(chalk.red(error.message));
+                }
                 await pausar();
                 break;
             }
