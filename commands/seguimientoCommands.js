@@ -38,8 +38,8 @@ const mostrarMenuSeguimiento = async () => {
 
                     const datos = await inquirer.prompt([
                         { type: 'input', name: 'fecha', message: 'Fecha (AAAA-MM-DD): ' },
-                        { type: 'number', name: 'peso', message: 'Peso (kg): ' },
-                        { type: 'number', name: 'grasaCorporal', message: 'Grasa corporal (%): ' },
+                        { type: 'number', step: 'any', name: 'peso', message: 'Peso (kg): ' },
+                        { type: 'number', step: 'any', name: 'grasaCorporal', message: 'Grasa corporal (%): ' },
                         { type: 'input', name: 'medidas', message: 'Medidas adicionales: ' },
                         { type: 'input', name: 'fotoUrl', message: 'Enlace a foto (opcional): ' },
                         { type: 'input', name: 'comentarios', message: 'Comentarios: ' }

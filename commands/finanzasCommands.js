@@ -36,7 +36,7 @@ const mostrarMenuFinanzas = async () => {
                     { type: 'number', name: 'idCliente', message: 'ID del cliente: ' },
                     { type: 'number', name: 'idContrato', message: 'ID del contrato: ' },
                     { type: 'input', name: 'categoria', message: 'Categoría (mensualidad, sesión individual...): ' },
-                    { type: 'number', name: 'monto', message: 'Monto: ' },
+                    { type: 'number', step: 'any', name: 'monto', message: 'Monto: ' },
                     { type: 'input', name: 'fecha', message: 'Fecha (AAAA-MM-DD): ' }
                 ]);
                 try {
@@ -53,7 +53,7 @@ const mostrarMenuFinanzas = async () => {
                 encabezado('REGISTRO DE EGRESO');
                 const datos = await inquirer.prompt([
                     { type: 'input', name: 'categoria', message: 'Categoría (suplementos, servicios, gastos operativos...): ' },
-                    { type: 'number', name: 'monto', message: 'Monto: ' },
+                    { type: 'number', step: 'any', name: 'monto', message: 'Monto: ' },
                     { type: 'input', name: 'fecha', message: 'Fecha (AAAA-MM-DD): ' }
                 ]);
                 try {

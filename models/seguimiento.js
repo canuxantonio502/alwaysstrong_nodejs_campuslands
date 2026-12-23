@@ -17,10 +17,10 @@ class Seguimiento{
             throw new Error("El id del contrato es obligatorio.");
         }
         if (isNaN(this.fecha.getTime())) throw new Error("La fecha de seguimiento es inválida o nula.");
-        if(this.peso !== undefined && (typeof this.peso !== 'number' || this.peso < 30 || this.peso > 999.99)){
+        if(this.peso !== undefined && (!Number.isFinite(this.peso) || this.peso < 30 || this.peso > 999.99)){
             throw new Error("El peso debe ser un valor razonable entre 30 y 999.99");
         }
-        if(this.grasaCorporal !== undefined && (typeof this.grasaCorporal !== 'number' || this.grasaCorporal < 2 || this.grasaCorporal > 99.99)){
+        if(this.grasaCorporal !== undefined && (!Number.isFinite(this.grasaCorporal) || this.grasaCorporal < 2 || this.grasaCorporal > 99.99)){
             throw new Error("El porcentaje de grasa debe estar entre 2% y 99.99%");
         }
         if(this.medidas && this.medidas.length > 255){

@@ -16,8 +16,8 @@ class MovimientoFinanciero {
             throw new Error("La fecha es obligatoria y debe ser válida.")
         }
         const tiposPermitidos = ['ingreso', 'egreso'];
-        if (this.tipo && !tiposPermitidos.includes(this.tipo)){
-            throw new Error(`Los tipos permitidos son: ${tiposPermitidos}.`)
+        if (!tiposPermitidos.includes(this.tipo)){
+            throw new Error(`Los tipos permitidos son: ${tiposPermitidos.join(', ')}.`)
         }
         if (this.tipo === 'ingreso' && (!this.idCliente || !this.idContrato)){
             throw new Error("Los ingresos deben contar con Id de cliente y de contrato.")
@@ -28,7 +28,7 @@ class MovimientoFinanciero {
         if (this.categoria && this.categoria.length > 50){
             throw new Error("La categoria no puede exceder los 50 caracteres.")
         }
-        if (this.monto === undefined || typeof this.monto !== 'number' || this.monto <= 0){
+        if (!Number.isFinite(this.monto) || this.monto <= 0){
             throw new Error("El monto es obligatorio y debe ser mayor a 0.")
         }
     }

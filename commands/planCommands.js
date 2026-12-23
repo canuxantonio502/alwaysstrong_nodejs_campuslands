@@ -55,10 +55,11 @@ const mostrarMenuPlanes = async () => {
                     {
                         type: 'input',
                         name: 'nivel',
-                        message: 'Ingrese el nivel del plan: '
+                        message: 'Ingrese el nivel del plan (principiante, intermedio o avanzado): '
                     },
                     {
                         type: 'number',
+                        step: 'any',
                         name: 'precioBase',
                         message: 'Ingrese el precio base del plan: '
                     }
@@ -166,10 +167,11 @@ const mostrarMenuPlanes = async () => {
                     {
                         type: 'input',
                         name: 'nivel',
-                        message: 'Ingrese el nivel del plan: '
+                        message: 'Ingrese el nivel del plan (principiante, intermedio o avanzado): '
                     },
                     {
                         type: 'number',
+                        step: 'any',
                         name: 'precioBase',
                         message: 'Ingrese el precio base del plan: '
                     }
