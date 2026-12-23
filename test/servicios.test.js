@@ -7,6 +7,7 @@ import ClienteService from '../services/clienteService.js';
 import PlanEntrenamientoService from '../services/planService.js';
 import ContratoService from '../services/contratoService.js';
 import SeguimientoService from '../services/seguimientoService.js';
+import NutricionService from '../services/nutricionService.js';
 
 // Repositorio en memoria con las operaciones que usan los servicios.
 const crearRepo = (filas = {}, { errorAlEliminar } = {}) => {
@@ -95,4 +96,21 @@ test('capas: los menús no importan repositorios ni modelos, y los servicios no 
 
     assert.deepEqual(leer('commands').filter(([, t]) => /from '\.\.\/(repositories|models)\//.test(t)).map(([f]) => f), []);
     assert.deepEqual(leer('services').filter(([, t]) => /\.query\(/.test(t)).map(([f]) => f), []);
+});
+
+test('nutrición: crearPlan valida las fechas antes de guardar', async () => {
+    const planes = [];
+    const servicio = new NutricionService({ crearPlan: async (p) => { planes.push(p); return 4; } });
+    assert.equal(await servicio.crearPlan({ idContrato: 1, fechaInicio: '2026-12-07', fechaFin: '' }), 4);
+    await assert.rejects(servicio.crearPlan({ idContrato: 1, fechaInicio: '2026-12-07', fechaFin: '2026-12-01' }), /fecha de inicio/);
+    assert.equal(planes.length, 1);
+});
+
+test('menús: los campos con decimales los aceptan (inquirer solo admite enteros por defecto)', () => {
+    const carpeta = new URL('../commands/', import.meta.url);
+    const campos = fs.readdirSync(carpeta).flatMap(f =>
+        [...fs.readFileSync(new URL(f, carpeta), 'utf8').matchAll(/\{[^{}]*name: '(peso|grasaCorporal|calorias|monto|precioBase)'[^{}]*\}/g)]
+            .map(([bloque, nombre]) => ({ nombre, decimal: /step: 'any'/.test(bloque) })));
+    assert.equal(campos.length, 7);
+    assert.deepEqual(campos.filter(c => !c.decimal), []);
 });
