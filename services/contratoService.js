@@ -1,5 +1,6 @@
 import ContratoFactory from '../factory/contratoFactory.js';
 import ContratoRepository from '../repositories/contratoRepository.js';
+import Contrato from '../models/contrato.js';
 import pool from '../config/database.js';
 
 class ContratoService {
@@ -14,6 +15,38 @@ class ContratoService {
         return this.contratoRepository.crear(contrato);
     }
 
+    async listar() {
+        return this.contratoRepository.listar();
+    }
+
+    async buscarPorId(id) {
+        const contrato = await this.contratoRepository.buscarPorId(id);
+        if (!contrato) throw new Error(`No existe un contrato con ID ${id}.`);
+        return contrato;
+    }
+
+    // Un campo vacío conserva el valor actual: antes, dejar la fecha en blanco la borraba.
+    async actualizar(id, { fechaFin, estado }) {
+        const actual = await this.buscarPorId(id);
+        const cambios = {
+            fechaFin: fechaFin || actual.fecha_fin,
+            estado: estado || actual.estado
+        };
+
+        // El modelo valida el resultado completo antes de guardar.
+        new Contrato({
+            idCliente: actual.id_cliente,
+            idPlan: actual.id_plan,
+            condiciones: actual.condiciones,
+            precio: Number(actual.precio),
+            fechaInicio: actual.fecha_inicio,
+            ...cambios
+        });
+
+        await this.contratoRepository.actualizar(id, cambios);
+        return this.buscarPorId(id);
+    }
+
     // Cancelar solo cambia el estado: los seguimientos son el historial físico del cliente
     // y se conservan, igual que los pagos y los planes nutricionales del contrato.
     async cancelar(idContrato){
@@ -21,26 +54,20 @@ class ContratoService {
         try{
             await conn.beginTransaction();
 
-            // FOR UPDATE bloquea el contrato hasta el commit, para que dos cancelaciones
+            // El contrato queda bloqueado hasta el commit, para que dos cancelaciones
             // al mismo tiempo no pasen ambas la revisión del estado.
-            const [contratos] = await conn.query(
-                "SELECT id_contrato, estado FROM contratos WHERE id_contrato = ? FOR UPDATE",
-                [idContrato]
-            );
-            if(!contratos.length){
+            const contrato = await this.contratoRepository.buscarPorIdYBloquear(idContrato, conn);
+            if(!contrato){
                 throw new Error(`No existe un contrato con ID ${idContrato}.`);
             }
-            if(contratos[0].estado === 'cancelado'){
+            if(contrato.estado === 'cancelado'){
                 throw new Error('Este contrato ya se encuentra cancelado.');
             }
 
-            const [resultado] = await conn.query(
-                "UPDATE contratos SET estado = 'cancelado' WHERE id_contrato = ?",
-                [idContrato]
-            );
+            const cancelado = await this.contratoRepository.cancelar(idContrato, conn);
 
             await conn.commit();
-            return resultado.affectedRows > 0;
+            return cancelado;
         }catch(error){
             await conn.rollback();
             throw error;

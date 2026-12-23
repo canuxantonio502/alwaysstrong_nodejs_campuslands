@@ -1,10 +1,19 @@
 import NutricionRepository from '../repositories/nutricionRepository.js';
+import PlanNutricional from '../models/planNutricional.js';
 import AlimentoDia from '../models/alimentoDia.js';
 import { aFechaLocal, formatoFechaVisible } from '../utils/formatters.js';
 
 class NutricionService {
-    constructor() {
-        this.nutricionRepository = new NutricionRepository();
+    constructor(nutricionRepository = new NutricionRepository()) {
+        this.nutricionRepository = nutricionRepository;
+    }
+
+    async crearPlan(datos) {
+        return this.nutricionRepository.crearPlan(new PlanNutricional(datos));
+    }
+
+    async reporteSemanal(idPlanNutricional, desde, hasta) {
+        return this.nutricionRepository.reporteSemanal(idPlanNutricional, desde, hasta);
     }
 
     async registrarAlimento(datos) {

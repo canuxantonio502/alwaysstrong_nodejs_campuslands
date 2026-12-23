@@ -1,14 +1,13 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import NutricionRepository from '../repositories/nutricionRepository.js';
 import NutricionService from '../services/nutricionService.js';
-import PlanNutricional from '../models/planNutricional.js';
 import { formatoFechaVisible } from '../utils/formatters.js';
 import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuNutricion = async () => {
     let salir = false;
+    const nutricionService = new NutricionService();
 
     while (!salir) {
         encabezado('GESTIÓN DE NUTRICIÓN');
@@ -49,9 +48,7 @@ const mostrarMenuNutricion = async () => {
                     }
                 ]);
                 try {
-                    const plan = new PlanNutricional(datos);
-                    const nutricionRepository = new NutricionRepository();
-                    const id = await nutricionRepository.crearPlan(plan);
+                    const id = await nutricionService.crearPlan(datos);
                     console.log(chalk.green(`Plan nutricional creado con ID: ${id}`));
                 } catch (error) {
                     console.log(chalk.red(error.message));
@@ -85,7 +82,6 @@ const mostrarMenuNutricion = async () => {
                     }
                 ]);
                 try {
-                    const nutricionService = new NutricionService();
                     const id = await nutricionService.registrarAlimento(datos);
                     console.log(chalk.green(`Alimento registrado con ID: ${id}`));
                 } catch (error) {
@@ -116,8 +112,7 @@ const mostrarMenuNutricion = async () => {
                 ]);
                 // Una fecha mal escrita lanza un error; sin el try, cerraría la app entera.
                 try {
-                    const nutricionRepository = new NutricionRepository();
-                    const filas = await nutricionRepository.reporteSemanal(datos.idPlanNutricional, datos.desde, datos.hasta);
+                    const filas = await nutricionService.reporteSemanal(datos.idPlanNutricional, datos.desde, datos.hasta);
 
                     if (!filas.length) {
                         console.log(chalk.yellow('No hay registros de alimentos para ese rango.'));
