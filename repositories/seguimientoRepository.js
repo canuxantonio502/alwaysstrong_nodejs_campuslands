@@ -20,6 +20,14 @@ class SeguimientoRepository {
         return rows;
     }
 
+    async listarPorContrato(idContrato){
+        const [rows] = await pool.query(
+            "SELECT * FROM seguimientos WHERE id_contrato = ? ORDER BY fecha, id_seguimiento",
+            [idContrato]
+        );
+        return rows;
+    }
+
     async actualizar(id, seguimiento){
         const [result] = await pool.query(
             "UPDATE seguimientos SET id_contrato = ?, fecha = ?, peso = ?, grasa_corporal = ?, medidas = ?, foto_url = ?, comentarios = ? WHERE id_seguimiento = ?",

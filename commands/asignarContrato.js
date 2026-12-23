@@ -1,13 +1,13 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
-import ClienteRepository from '../repositories/clienteRepository.js';
-import PlanRepository from '../repositories/planRepository.js';
+import ClienteService from '../services/clienteService.js';
+import PlanEntrenamientoService from '../services/planService.js';
 import ContratoService from '../services/contratoService.js';
 import { formatoMoneda } from '../utils/formatters.js';
 
 const asignarPlanACliente = async () => {
-    const clientes = await new ClienteRepository().listar();
-    const planes = await new PlanRepository().listar();
+    const clientes = await new ClienteService().listar();
+    const planes = await new PlanEntrenamientoService().listar();
 
     if (!clientes.length || !planes.length) {
         console.log(chalk.yellow('Debe existir al menos un cliente y un plan para crear un contrato.'));

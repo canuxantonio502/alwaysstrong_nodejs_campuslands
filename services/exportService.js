@@ -14,12 +14,18 @@ const slugify = (texto) =>
         .replace(/^_+|_+$/g, '');
 
 class ExportService {
-    constructor() {
-        this.clienteRepository = new ClienteRepository();
-        this.contratoRepository = new ContratoRepository();
-        this.planRepository = new PlanEntrenamientoRepository();
-        this.seguimientoRepository = new SeguimientoRepository();
-        this.nutricionRepository = new NutricionRepository();
+    constructor({
+        clienteRepository = new ClienteRepository(),
+        contratoRepository = new ContratoRepository(),
+        planRepository = new PlanEntrenamientoRepository(),
+        seguimientoRepository = new SeguimientoRepository(),
+        nutricionRepository = new NutricionRepository()
+    } = {}) {
+        this.clienteRepository = clienteRepository;
+        this.contratoRepository = contratoRepository;
+        this.planRepository = planRepository;
+        this.seguimientoRepository = seguimientoRepository;
+        this.nutricionRepository = nutricionRepository;
     }
 
     // Resolvemos si es Id o Nombre, y validamos existencia

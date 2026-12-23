@@ -1,14 +1,14 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import Table from 'cli-table3'
-import PlanEntrenamientoRepository from '../repositories/planRepository.js';
-import Plan from '../models/planEntrenamiento.js'
+import PlanEntrenamientoService from '../services/planService.js';
 import asignarPlanACliente from './asignarContrato.js';
 import { formatoMoneda } from '../utils/formatters.js';
 import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuPlanes = async () => {
     let salir = false;
+    const planService = new PlanEntrenamientoService();
 
     while(!salir){
         encabezado('GESTIÓN DE PLANES');
@@ -64,9 +64,7 @@ const mostrarMenuPlanes = async () => {
                     }
                 ]);
                 try {
-                    const plan = new Plan(nuevoPlan);
-                    const planRepository = new PlanEntrenamientoRepository();
-                    const id = await planRepository.crear(plan);
+                    const id = await planService.crear(nuevoPlan);
                     console.log(`Plan creado con ID: ${id}`);
                 } catch (error) {
                     console.log(chalk.red(error.message));
@@ -93,8 +91,7 @@ const mostrarMenuPlanes = async () => {
                     }
                 ]);
                 try {
-                    const planRepository = new PlanEntrenamientoRepository();
-                    const planHallado = await planRepository.buscarPorId(idPlan);
+                    const planHallado = await planService.buscarPorId(idPlan);
                     console.log(chalk.blue('============== Plan encontrado ============='));
                     console.log(JSON.stringify(planHallado, null, 2));
                 }catch(error){
@@ -105,10 +102,8 @@ const mostrarMenuPlanes = async () => {
 
             case 'listar':
                 encabezado('LISTADO DE PLANES');
-                
-                const planRepository = new PlanEntrenamientoRepository();
-                const listaPlanes = await planRepository.listar();
 
+                const listaPlanes = await planService.listar();
 
                 // 1. Inicializar la tabla definiendo los encabezados con color
                 const table = new Table({
@@ -180,10 +175,7 @@ const mostrarMenuPlanes = async () => {
                     }
                 ]);
                 try {
-                    const plan = new Plan(actualizarPlan)
-                    const planRepository = new PlanEntrenamientoRepository();
-                    await planRepository.actualizar(idPlanUP, plan);
-                    const planActual = await planRepository.buscarPorId(idPlanUP);
+                    const planActual = await planService.actualizar(idPlanUP, actualizarPlan);
                     console.log(chalk.blue('============== Plan actualizado ============'));
                     console.log(JSON.stringify(planActual, null, 2));
                 } catch (error) {
@@ -201,8 +193,7 @@ const mostrarMenuPlanes = async () => {
                     }
                 ]);
                 try {
-                    const planRepository = new PlanEntrenamientoRepository();
-                    await planRepository.eliminar(idPlanDE);
+                    await planService.eliminar(idPlanDE);
                     console.log(chalk.blue('============== Plan eliminado =============='));
                 }catch(error){
                     console.log(chalk.red(error.message));
