@@ -15,15 +15,20 @@ export const aFechaLocal = (valor) => {
     return fecha.isValid() ? fecha.toDate() : new Date(NaN);
 };
 
-// Fecha lista para una columna DATE. Un valor vacío es NULL; uno con formato inválido
-// se rechaza aquí, antes de que MySQL reciba algo como 'NaN-NaN-NaN'.
-export const formatoFechaMySQL = (fecha) => {
-    if (fecha === null || fecha === undefined || fecha === '') return null;
-    const d = aFechaLocal(fecha);
-    if (isNaN(d.getTime())) {
-        throw new Error(`Fecha inválida: "${fecha}". Usa el formato AAAA-MM-DD.`);
+// Para fechas que se pueden dejar vacías: vacío es null, y un formato inválido se rechaza.
+export const aFechaOpcional = (valor) => {
+    if (valor === null || valor === undefined || valor === '') return null;
+    const fecha = aFechaLocal(valor);
+    if (isNaN(fecha.getTime())) {
+        throw new Error(`Fecha inválida: "${valor}". Usa el formato AAAA-MM-DD.`);
     }
-    return dayjs(d).format(FORMATO_FECHA);
+    return fecha;
+};
+
+// Fecha lista para una columna DATE, o null si está vacía.
+export const formatoFechaMySQL = (valor) => {
+    const fecha = aFechaOpcional(valor);
+    return fecha && dayjs(fecha).format(FORMATO_FECHA);
 };
 
 

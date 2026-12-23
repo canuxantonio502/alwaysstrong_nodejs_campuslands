@@ -77,6 +77,7 @@ const mostrarMenuNutricion = async () => {
                     },
                     {
                         type: 'number',
+                        step: 'any',
                         name: 'calorias',
                         message: 'Calorías estimadas: '
                     }

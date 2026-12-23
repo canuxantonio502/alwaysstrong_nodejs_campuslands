@@ -52,7 +52,7 @@ test('Cliente usa las mismas reglas de correo y teléfono que validators.js', ()
     assert.ok(esTelefonoValido('5512-3456'));
     assert.ok(!esTelefonoValido('123'));
 
-    const datos = { nombre: 'Ana Lucía', telefono: '55123456', correo: 'ana.morales@example.com' };
+    const datos = { nombre: 'Ana Lucía', telefono: '55123456', correo: 'ana.morales@example.com', fechaIngreso: '2026-10-05' };
     assert.doesNotThrow(() => new Cliente(datos));
     assert.throws(() => new Cliente({ ...datos, correo: 'ana@' }), /Correo/);
     assert.throws(() => new Cliente({ ...datos, telefono: '123' }), /teléfono/);

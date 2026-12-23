@@ -1,4 +1,4 @@
-import { aFechaLocal } from '../utils/formatters.js';
+import { aFechaOpcional } from '../utils/formatters.js';
 
 class Contrato {
     constructor({idCliente, idPlan, condiciones, precio, fechaInicio, fechaFin, estado}){
@@ -6,8 +6,8 @@ class Contrato {
         this.idPlan = idPlan;
         this.condiciones = condiciones;
         this.precio = precio;
-        this.fechaInicio = fechaInicio ? aFechaLocal(fechaInicio) : null;
-        this.fechaFin = fechaFin ? aFechaLocal(fechaFin) : null;
+        this.fechaInicio = aFechaOpcional(fechaInicio);
+        this.fechaFin = aFechaOpcional(fechaFin);
         this.estado = estado;
         this.validar();
     }
@@ -16,8 +16,11 @@ class Contrato {
         if (!this.idCliente || !this.idPlan){
             throw new Error("Los identificadores de cliente y plan son obligatorios.");
         }
-        if (this.precio === undefined || typeof this.precio !== 'number' || this.precio < 0){
-            throw new Error("El precio es obligatorio y debe ser mayor a 0.");
+        if (!Number.isFinite(this.precio) || this.precio < 0){
+            throw new Error("El precio es obligatorio y no puede ser menor a 0.");
+        }
+        if (this.fechaInicio && this.fechaFin && this.fechaInicio > this.fechaFin){
+            throw new Error("La fecha de inicio no puede ser posterior a la fecha de finalización.");
         }
         const estadosPermitidos = ['activo', 'renovado', 'cancelado', 'finalizado'];
         if (this.estado && !estadosPermitidos.includes(this.estado)){
