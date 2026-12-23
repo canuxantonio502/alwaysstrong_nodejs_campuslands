@@ -10,8 +10,14 @@ class ContratoRepository {
         return result.insertId;
     }
 
-    async buscarPorId(id){
-        const [rows] = await pool.query("SELECT * FROM contratos WHERE id_contrato = ?", [id])
+    async buscarPorId(id, conn = pool){
+        const [rows] = await conn.query("SELECT * FROM contratos WHERE id_contrato = ?", [id])
+        return rows[0] || null;
+    }
+
+    // Bloquea la fila hasta que termine la transacción de conn.
+    async buscarPorIdYBloquear(id, conn){
+        const [rows] = await conn.query("SELECT * FROM contratos WHERE id_contrato = ? FOR UPDATE", [id]);
         return rows[0] || null;
     }
 
@@ -28,8 +34,8 @@ class ContratoRepository {
         return result.affectedRows > 0;
     }
 
-    async eliminar(id){
-        const [result] = await pool.query("UPDATE contratos SET estado = 'cancelado' WHERE id_contrato = ?", [id]);
+    async cancelar(id, conn = pool){
+        const [result] = await conn.query("UPDATE contratos SET estado = 'cancelado' WHERE id_contrato = ?", [id]);
         return result.affectedRows > 0;
     }
  }
