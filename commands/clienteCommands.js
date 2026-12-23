@@ -151,7 +151,7 @@ const mostrarMenuCliente = async () => {
                     {
                         type: 'input',
                         name: 'estado',
-                        message: 'Ingrese el estado del cliente: '
+                        message: 'Ingrese el estado del cliente (activo o inactivo): '
                     }
                 ]);
                 try {
