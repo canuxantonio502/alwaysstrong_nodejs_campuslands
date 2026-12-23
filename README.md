@@ -95,7 +95,10 @@ alwaysstrong_nodejs_campuslands/
 │   └── ...
 ├── factory/
 │   └── contratoFactory.js  # Patrón Factory: construcción de contratos
-├── services/            # Reglas de negocio y transacciones reales
+├── services/            # Reglas de negocio y transacciones reales (un servicio por módulo)
+│   ├── clienteService.js, planService.js, contratoService.js,
+│   ├── seguimientoService.js, nutricionService.js, finanzasService.js
+│   ├── exportService.js        # Exportación del progreso de un cliente
 │   ├── backupService.js        # Lógica de respaldo completo/parcial y metadatos
 │   ├── restoreService.js       # Validación de compatibilidad y control de restauración
 │   └── ...
@@ -112,7 +115,7 @@ alwaysstrong_nodejs_campuslands/
     └── seed.sql          # Datos sintéticos para pruebas
 ```
 
-**Flujo de dependencias**: `commands` → `services` → (`repositories` + `factory`) → `config/database`. Ningún módulo ejecuta SQL directamente salvo los `repositories`.
+**Flujo de dependencias**: `commands` → `services` → (`repositories` + `factory`) → `config/database`. Los `commands` solo llaman a `services`, y ningún módulo ejecuta SQL salvo los `repositories`; los servicios abren la transacción y les pasan la conexión.
 
 ## Principios SOLID aplicados
 
@@ -120,7 +123,7 @@ alwaysstrong_nodejs_campuslands/
 - **O — Open/Closed**: las colecciones y entidades a respaldar/restaurar están desacopladas en una configuración abierta a extensión, sin modificar la lógica interna de exportación o inserción SQL.
 - **L — Liskov Substitution**: todos los repositories y servicios exponen contratos e interfaces consistentes, garantizando sustitución limpia y comportamiento predecible ante errores.
 - **I — Interface Segregation**: la lógica de respaldo y restauración está segregada en componentes específicos (`BackupService` y `RestoreService`) en lugar de acoplar responsabilidades no relacionadas en una sola clase monolítica.
-- **D — Dependency Inversion**: `BackupService` y `RestoreService` dependen de la abstracción del repositorio (`BackupRepository`) inyectada en el constructor, desacoplándose de llamadas directas a MySQL.
+- **D — Dependency Inversion**: todos los `services` reciben sus repositorios en el constructor (con los reales por defecto), así que no dependen de MySQL directamente y se pueden probar con repositorios falsos.
 
 ## Patrones de diseño usados y dónde
 
