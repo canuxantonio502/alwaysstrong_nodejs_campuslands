@@ -1,14 +1,13 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import SeguimientoRepository from '../repositories/seguimientoRepository.js';
-import ContratoRepository from '../repositories/contratoRepository.js';
-import Seguimiento from '../models/seguimiento.js';
+import SeguimientoService from '../services/seguimientoService.js';
 import { formatoFechaVisible } from '../utils/formatters.js';
 import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuSeguimiento = async () => {
     let salir = false;
+    const seguimientoService = new SeguimientoService();
 
     while (!salir) {
         encabezado('GESTIÓN DE SEGUIMIENTOS');
@@ -33,12 +32,9 @@ const mostrarMenuSeguimiento = async () => {
                 encabezado('REGISTRO DE AVANCE');
                 const { idContrato } = await inquirer.prompt([{ type: 'number', name: 'idContrato', message: 'ID del contrato: ' }]);
 
-                // vALIDAMOS LA EXISTENCIA DEL CONTRATO ANTES DE LA INSERCIÓN
+                // Se revisa el contrato antes de pedir los datos del avance
                 try {
-                    const contratoRepository = new ContratoRepository();
-                    const contrato = await contratoRepository.buscarPorId(idContrato);
-                    if (!contrato) throw new Error(`No existe un contrato con ID ${idContrato}.`);
-                    if (contrato.estado !== 'activo') throw new Error(`El contrato ${idContrato} no está activo (estado: ${contrato.estado}).`);
+                    await seguimientoService.verificarContratoActivo(idContrato);
 
                     const datos = await inquirer.prompt([
                         { type: 'input', name: 'fecha', message: 'Fecha (AAAA-MM-DD): ' },
@@ -49,9 +45,7 @@ const mostrarMenuSeguimiento = async () => {
                         { type: 'input', name: 'comentarios', message: 'Comentarios: ' }
                     ]);
 
-                    const seguimiento = new Seguimiento({ ...datos, idContrato });
-                    const seguimientoRepository = new SeguimientoRepository();
-                    const id = await seguimientoRepository.crear(seguimiento);
+                    const id = await seguimientoService.registrar({ ...datos, idContrato });
                     console.log(chalk.green(`Avance registrado con ID: ${id}`));
                 } catch (error) {
                     console.log(chalk.red(error.message));
@@ -63,12 +57,7 @@ const mostrarMenuSeguimiento = async () => {
             case 'listar': {
                 encabezado('PROCESO CRONOLÓGICO');
                 const { idContrato } = await inquirer.prompt([{ type: 'number', name: 'idContrato', message: 'ID del contrato: ' }]);
-                const seguimientoRepository = new SeguimientoRepository();
-                const todos = await seguimientoRepository.listar();
-                
-                const delContrato = todos
-                    .filter(s => s.id_contrato === idContrato)
-                    .sort((a, b) => new Date(a.fecha) - new Date(b.fecha)); // cronológico ascendente
+                const delContrato = await seguimientoService.listarPorContrato(idContrato);
 
                 const table = new Table({ head: [chalk.cyan.bold('Fecha'), chalk.cyan.bold('Peso'), chalk.cyan.bold('Grasa %'), chalk.cyan.bold('Comentarios')] });
                 delContrato.forEach(s => table.push([formatoFechaVisible(s.fecha), s.peso, s.grasa_corporal, s.comentarios]));
@@ -81,8 +70,7 @@ const mostrarMenuSeguimiento = async () => {
                 encabezado('ELIMINAR REGISTRO');
                 const { idSeguimiento } = await inquirer.prompt([{ type: 'number', name: 'idSeguimiento', message: 'ID del registro a eliminar: ' }]);
                 try {
-                    const seguimientoRepository = new SeguimientoRepository();
-                    await seguimientoRepository.eliminar(idSeguimiento);
+                    await seguimientoService.eliminar(idSeguimiento);
                     console.log(chalk.green('Registro eliminado.'));
                 } catch (error) {
                     console.log(chalk.red(error.message));

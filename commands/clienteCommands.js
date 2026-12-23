@@ -1,12 +1,12 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import ClienteRepository from '../repositories/clienteRepository.js';
-import Cliente from '../models/cliente.js';
+import ClienteService from '../services/clienteService.js';
 import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuCliente = async () => {
     let salir = false;
+    const clienteService = new ClienteService();
 
     while (!salir) {
         encabezado('GESTIÓN DE CLIENTES');
@@ -55,9 +55,7 @@ const mostrarMenuCliente = async () => {
                     }
                 ]);
                 try {
-                    const cliente = new Cliente(nuevoCliente);
-                    const clienteRepository = new ClienteRepository();
-                    const id = await clienteRepository.crear(cliente);
+                    const id = await clienteService.crear(nuevoCliente);
                     console.log(`Cliente creado con ID: ${id}`);
                 } catch (error) {
                     console.log(chalk.red(error.message));
@@ -75,8 +73,7 @@ const mostrarMenuCliente = async () => {
                     }
                 ]);
                 try {
-                    const clienteRepository = new ClienteRepository();
-                    const clienteHallado = await clienteRepository.buscarPorId(idCliente);
+                    const clienteHallado = await clienteService.buscarPorId(idCliente);
                     console.log(chalk.blue('============ Cliente encontrado ============'));
                     console.log(JSON.stringify(clienteHallado, null, 2));
                 }catch(error){
@@ -88,9 +85,7 @@ const mostrarMenuCliente = async () => {
             case 'listar':
                 encabezado('LISTADO DE CLIENTES');
 
-                const clienteRepository = new ClienteRepository();
-                const listaClientes = await clienteRepository.listar();
-
+                const listaClientes = await clienteService.listar();
 
                 // 1. Inicializar la tabla definiendo los encabezados con color
                 const table = new Table({
@@ -160,10 +155,7 @@ const mostrarMenuCliente = async () => {
                     }
                 ]);
                 try {
-                    const cliente = new Cliente(actualizarCliente)
-                    const clienteRepository = new ClienteRepository();
-                    await clienteRepository.actualizar(idClienteUP, cliente);
-                    const clienteActual = await clienteRepository.buscarPorId(idClienteUP);
+                    const clienteActual = await clienteService.actualizar(idClienteUP, actualizarCliente);
                     console.log(chalk.blue('============ Cliente actualizado ==========='));
                     console.log(JSON.stringify(clienteActual, null, 2));
                 } catch (error) {
@@ -181,8 +173,7 @@ const mostrarMenuCliente = async () => {
                     }
                 ]);
                 try {
-                    const clienteRepository = new ClienteRepository();
-                    await clienteRepository.eliminar(idClienteDE);
+                    await clienteService.eliminar(idClienteDE);
                     console.log(chalk.blue('============= Cliente eliminado ============'));
                 }catch(error){
                     console.log(chalk.red(error.message));

@@ -1,13 +1,13 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import FinanzasRepository from '../repositories/finanzasRepository.js';
 import FinanzasService from '../services/finanzasService.js';
 import { formatoFechaVisible, formatoMoneda } from '../utils/formatters.js';
 import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuFinanzas = async () => {
     let salir = false;
+    const finanzasService = new FinanzasService();
 
     while (!salir) {
         encabezado('GESTIÓN DE MOVIMIENTOS');
@@ -40,7 +40,6 @@ const mostrarMenuFinanzas = async () => {
                     { type: 'input', name: 'fecha', message: 'Fecha (AAAA-MM-DD): ' }
                 ]);
                 try {
-                    const finanzasService = new FinanzasService();
                     const id = await finanzasService.registrarMovimiento({ ...datos, tipo: 'ingreso' });
                     console.log(chalk.green(`Ingreso registrado con ID: ${id}`));
                 } catch (error) {
@@ -58,7 +57,6 @@ const mostrarMenuFinanzas = async () => {
                     { type: 'input', name: 'fecha', message: 'Fecha (AAAA-MM-DD): ' }
                 ]);
                 try {
-                    const finanzasService = new FinanzasService();
                     // Un egreso NO lleva idCliente ni idContrato (regla del modelo)
                     const id = await finanzasService.registrarMovimiento({ ...datos, tipo: 'egreso' });
                     console.log(chalk.green(`Egreso registrado con ID: ${id}`));
@@ -71,8 +69,7 @@ const mostrarMenuFinanzas = async () => {
 
             case 'listar': {
                 encabezado('LISTADO DE MOVIMIENTOS');
-                const finanzasRepository = new FinanzasRepository();
-                const movimientos = await finanzasRepository.listar();
+                const movimientos = await finanzasService.listar();
                 const table = new Table({
                     head: [chalk.cyan.bold('ID'), chalk.cyan.bold('Tipo'), chalk.cyan.bold('Categoría'), chalk.cyan.bold('Monto'), chalk.cyan.bold('Fecha'), chalk.cyan.bold('Cliente'), chalk.cyan.bold('Contrato')]
                 });
@@ -93,8 +90,7 @@ const mostrarMenuFinanzas = async () => {
                     name: 'idCliente',
                     message: 'ID del cliente: '
                 }]);
-                const finanzasRepository = new FinanzasRepository();
-                const balance = await finanzasRepository.balancePorCliente(idCliente);
+                const balance = await finanzasService.balancePorCliente(idCliente);
                 console.log(chalk.blue(`Ingresos: ${formatoMoneda(balance.total_ingresos)}`));
                 console.log(chalk.blue(`Egresos:  ${formatoMoneda(balance.total_egresos)}`));
                 const color = (balance.balance ?? 0) >= 0 ? chalk.green : chalk.red;
@@ -119,8 +115,7 @@ const mostrarMenuFinanzas = async () => {
                 ]);
                 // Una fecha mal escrita lanza un error; sin el try, cerraría la app entera.
                 try {
-                    const finanzasRepository = new FinanzasRepository();
-                    const balance = await finanzasRepository.balancePorFecha(desde, hasta);
+                    const balance = await finanzasService.balancePorFecha(desde, hasta);
                     console.log(chalk.blue(`Ingresos: ${formatoMoneda(balance.total_ingresos)}`));
                     console.log(chalk.blue(`Egresos:  ${formatoMoneda(balance.total_egresos)}`));
                     const color = (balance.balance ?? 0) >= 0 ? chalk.green : chalk.red;

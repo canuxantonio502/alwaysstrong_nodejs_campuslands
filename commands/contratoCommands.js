@@ -1,13 +1,13 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import Table from 'cli-table3'
-import ContratoRepository from '../repositories/contratoRepository.js';
 import ContratoService from '../services/contratoService.js';
 import { formatoFechaVisible, formatoMoneda } from '../utils/formatters.js';
 import { pausar, encabezado } from '../utils/consola.js';
 
 const mostrarMenuContratos = async () => {
     let salir = false;
+    const contratoService = new ContratoService();
 
     while (!salir) {
         encabezado('GESTIÓN DE CONTRATOS');
@@ -40,9 +40,8 @@ const mostrarMenuContratos = async () => {
                     }
                 ]);
                 try {
-                    const contratoRepository = new ContratoRepository();
-                    const contratoHallado = await contratoRepository.buscarPorId(idContrato);
-                    console.log(chalk.blue('============== Plan encontrado ============='));
+                    const contratoHallado = await contratoService.buscarPorId(idContrato);
+                    console.log(chalk.blue('============ Contrato encontrado ==========='));
                     console.log(JSON.stringify(contratoHallado, null, 2));
                 } catch (error) {
                     console.log(chalk.red(error.message));
@@ -53,9 +52,7 @@ const mostrarMenuContratos = async () => {
             case 'listar':
                 encabezado('LISTADO DE CONTRATOS');
 
-                const contratoRepository = new ContratoRepository();
-                const listaContratos = await contratoRepository.listar();
-
+                const listaContratos = await contratoService.listar();
 
                 // 1. Inicializar la tabla definiendo los encabezados con color
                 const table = new Table({
@@ -108,18 +105,16 @@ const mostrarMenuContratos = async () => {
                     {
                         type: 'input',
                         name: 'fechaFin',
-                        message: 'Ingrese la nueva fecha fin del contrato: '
+                        message: 'Nueva fecha fin (AAAA-MM-DD, ENTER para no cambiarla): '
                     },
                     {
                         type: 'input',
                         name: 'estado',
-                        message: 'Ingrese el estado del plan: '
+                        message: 'Nuevo estado del contrato (ENTER para no cambiarlo): '
                     }
                 ]);
                 try {
-                    const contratoRepository = new ContratoRepository();
-                    await contratoRepository.actualizar(idContratoUP, actualizarContrato);
-                    const contratoActual = await contratoRepository.buscarPorId(idContratoUP);
+                    const contratoActual = await contratoService.actualizar(idContratoUP, actualizarContrato);
                     console.log(chalk.blue('============ Contrato actualizado ==========='));
                     console.log(JSON.stringify(contratoActual, null, 2));
                 } catch (error) {
@@ -137,7 +132,6 @@ const mostrarMenuContratos = async () => {
                     }
                 ]);
                 try {
-                    const contratoService = new ContratoService();
                     await contratoService.cancelar(idContratoDE);
                     console.log(chalk.blue('============== Contrato cancelado =============='));
                 } catch (error) {
