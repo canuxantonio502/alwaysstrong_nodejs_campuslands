@@ -38,16 +38,16 @@ Las operaciones críticas (generación de contrato, cancelación de plan, regist
 
 ## Tecnologías y librerías
 
-| Librería | Uso |
-|---|---|
-| [mysql2](https://www.npmjs.com/package/mysql2) | Driver de conexión a MySQL con soporte de promesas y transacciones |
-| [inquirer](https://www.npmjs.com/package/inquirer) | Menús y formularios interactivos en consola |
-| [chalk](https://www.npmjs.com/package/chalk) | Mensajes de éxito, advertencia y error con color |
-| [dotenv](https://www.npmjs.com/package/dotenv) | Carga de variables de entorno (credenciales de BD) |
-| [dayjs](https://www.npmjs.com/package/dayjs) | Cálculo y manejo de fechas (vigencia de contratos, reportes) |
-| [cli-table3](https://www.npmjs.com/package/cli-table3) | Tablas legibles en consola para listados y reportes |
+| Librería                                               | Uso                                                                |
+| ------------------------------------------------------ | ------------------------------------------------------------------ |
+| [mysql2](https://www.npmjs.com/package/mysql2)         | Driver de conexión a MySQL con soporte de promesas y transacciones |
+| [inquirer](https://www.npmjs.com/package/inquirer)     | Menús y formularios interactivos en consola                        |
+| [chalk](https://www.npmjs.com/package/chalk)           | Mensajes de éxito, advertencia y error con color                   |
+| [dotenv](https://www.npmjs.com/package/dotenv)         | Carga de variables de entorno (credenciales de BD)                 |
+| [dayjs](https://www.npmjs.com/package/dayjs)           | Cálculo y manejo de fechas (vigencia de contratos, reportes)       |
+| [cli-table3](https://www.npmjs.com/package/cli-table3) | Tablas legibles en consola para listados y reportes                |
 
-Requisitos: **Node.js 18+** y **MySQL 8.x**.
+Requisitos: **Node.js 22.13+ o 24+** y **MySQL 8.x**.
 
 ## Instrucciones de instalación y uso
 
@@ -56,8 +56,8 @@ Requisitos: **Node.js 18+** y **MySQL 8.x**.
 git clone https://github.com/canuxantonio502/alwaysstrong_nodejs_campuslands
 cd alwaysstrong_nodejs_campuslands
 
-# 2. Instalar dependencias
-npm install
+# 2. Instalar dependencias (las versiones exactas de package-lock.json)
+npm ci
 
 # 3. Configurar variables de entorno
 cp .env.example .env
@@ -77,13 +77,25 @@ npm start
 
 Al iniciar, se muestra el menú principal con acceso a los módulos de Clientes, Planes, Contratos, Seguimiento, Nutrición y Finanzas.
 
+## Desarrollo
+
+```bash
+npm test              # Pruebas (no necesitan MySQL)
+npm run format        # Aplica el formato con Prettier
+npm run format:check  # Revisa el formato sin cambiar archivos
+```
+
+GitHub Actions corre `format:check` y las pruebas en Node 22 y 24 en cada pull request y en cada push a `dev` y `main`.
+
 ## Estructura del proyecto
 
 ```
 alwaysstrong_nodejs_campuslands/
 ├── .env.example        # Variables de entorno de ejemplo
 ├── .gitignore
-├── package.json
+├── .editorconfig, .gitattributes, .prettierrc.json   # Formato del código
+├── .github/workflows/ci.yml   # Integración continua: formato y pruebas
+├── package.json, package-lock.json
 ├── app.js              # Punto de entrada: levanta el menú principal
 ├── backups/            # Almacenamiento de archivos de respaldo (.json)
 ├── exports/            # Exportación de progresos individuales (.json)
@@ -128,11 +140,13 @@ alwaysstrong_nodejs_campuslands/
 ## Patrones de diseño usados y dónde
 
 ### Repository
+
 **Dónde**: carpeta `/repositories` (`clienteRepository.js`, `planRepository.js`, `contratoRepository.js`, `seguimientoRepository.js`, `nutricionRepository.js`, `finanzasRepository.js`, `backupRepository.js`).
 
 Encapsula todas las consultas SQL de las entidades y operaciones de respaldo/restauración detrás de métodos de alto nivel, aislando `mysql2` del resto del sistema.
 
 ### Factory
+
 **Dónde**: `factory/contratoFactory.js`, usado por `services/contratoService.js`.
 
 Centraliza la construcción de un `Contrato` a partir de un cliente y un plan: calcula `fecha_fin` con `dayjs` sumando la duración del plan, copia el precio base y arma las condiciones — evitando duplicar esa lógica en cada lugar donde se genera un contrato.
@@ -155,10 +169,12 @@ Video explicando los principios y patrones aplicados, dónde se ubican en el có
 ---
 
 ## :feather: Autores
+
 He aquí los responsables de que este proyecto se haya podido llevar a cabo:
 
-* **Antonio Canux** - *Único colaborador* - [canuxantonio502](https://github.com/canuxantonio502)
+- **Antonio Canux** - _Único colaborador_ - [canuxantonio502](https://github.com/canuxantonio502)
 
 ### Trainers
-* **Eduin Salas** - *Trainer Colombia* - [esalascampuslands](https://github.com/esalascampuslands)
-* **Andre Lopez** - *Trainer Guatemala* - [anndreloopez012](https://github.com/anndreloopez012)
+
+- **Eduin Salas** - _Trainer Colombia_ - [esalascampuslands](https://github.com/esalascampuslands)
+- **Andre Lopez** - _Trainer Guatemala_ - [anndreloopez012](https://github.com/anndreloopez012)
