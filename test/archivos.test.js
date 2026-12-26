@@ -23,26 +23,39 @@ after(async () => {
 
 const leerJson = async (ruta) => JSON.parse(await fs.readFile(ruta, 'utf8'));
 
-const maria = { id_cliente: 1, nombre: 'María José López', telefono: '55123456', correo: 'maria@example.com', fecha_ingreso: new Date(2026, 9, 5), estado: 'activo' };
-const crearExport = () => new ExportService({
-    clienteRepository: {
-        buscarPorId: async (id) => (id === 1 ? maria : null),
-        buscarPorNombre: async (nombre) => (maria.nombre.includes(nombre) ? [maria] : [])
-    },
-    contratoRepository: { listar: async () => [{ id_contrato: 1, id_cliente: 1, id_plan: 2 }, { id_contrato: 9, id_cliente: 5, id_plan: 2 }] },
-    planRepository: { buscarPorId: async (id) => ({ id_plan: id, nombre: 'Espartano' }) },
-    seguimientoRepository: {
-        listar: async () => [
-            { id_seguimiento: 3, id_contrato: 1, fecha: new Date(2026, 10, 16) },
-            { id_seguimiento: 8, id_contrato: 9, fecha: new Date(2026, 10, 3) },
-            { id_seguimiento: 1, id_contrato: 1, fecha: new Date(2026, 10, 2) }
-        ]
-    },
-    nutricionRepository: {
-        listarPlanesPorContrato: async (id) => [{ id_plan_nutricional: 1, id_contrato: id }],
-        listarAlimentosPorPlan: async () => [{ nombre_alimento: 'Manzana', calorias: '95.50' }]
-    }
-});
+const maria = {
+    id_cliente: 1,
+    nombre: 'María José López',
+    telefono: '55123456',
+    correo: 'maria@example.com',
+    fecha_ingreso: new Date(2026, 9, 5),
+    estado: 'activo'
+};
+const crearExport = () =>
+    new ExportService({
+        clienteRepository: {
+            buscarPorId: async (id) => (id === 1 ? maria : null),
+            buscarPorNombre: async (nombre) => (maria.nombre.includes(nombre) ? [maria] : [])
+        },
+        contratoRepository: {
+            listar: async () => [
+                { id_contrato: 1, id_cliente: 1, id_plan: 2 },
+                { id_contrato: 9, id_cliente: 5, id_plan: 2 }
+            ]
+        },
+        planRepository: { buscarPorId: async (id) => ({ id_plan: id, nombre: 'Espartano' }) },
+        seguimientoRepository: {
+            listar: async () => [
+                { id_seguimiento: 3, id_contrato: 1, fecha: new Date(2026, 10, 16) },
+                { id_seguimiento: 8, id_contrato: 9, fecha: new Date(2026, 10, 3) },
+                { id_seguimiento: 1, id_contrato: 1, fecha: new Date(2026, 10, 2) }
+            ]
+        },
+        nutricionRepository: {
+            listarPlanesPorContrato: async (id) => [{ id_plan_nutricional: 1, id_contrato: id }],
+            listarAlimentosPorPlan: async () => [{ nombre_alimento: 'Manzana', calorias: '95.50' }]
+        }
+    });
 
 test('exportar guarda solo los datos del cliente, en orden cronológico', async () => {
     const resultado = await crearExport().generarRespaldoProgreso('1');
@@ -51,7 +64,10 @@ test('exportar guarda solo los datos del cliente, en orden cronológico', async 
 
     const datos = await leerJson(resultado.ruta);
     assert.equal(datos.cliente.nombre, 'María José López');
-    assert.deepEqual(datos.avancesFisicos.map(a => a.idSeguimiento), [1, 3]);
+    assert.deepEqual(
+        datos.avancesFisicos.map((a) => a.idSeguimiento),
+        [1, 3]
+    );
     assert.equal(datos.planesEntrenamiento[0].plan.nombre, 'Espartano');
     assert.equal(datos.nutricion[0].alimentos[0].nombreAlimento, 'Manzana');
 });
@@ -65,7 +81,8 @@ test('exportar busca por ID o por nombre y avisa si no encuentra al cliente', as
 
 const crearBackup = () => {
     const repo = new BackupRepository();
-    repo.obtenerDatosColeccion = async (coleccion) => (coleccion === 'clientes' ? [{ id_cliente: 1 }, { id_cliente: 2 }] : [{ id: 1 }]);
+    repo.obtenerDatosColeccion = async (coleccion) =>
+        coleccion === 'clientes' ? [{ id_cliente: 1 }, { id_cliente: 2 }] : [{ id: 1 }];
     return new BackupService(repo);
 };
 
@@ -85,5 +102,8 @@ test('el respaldo parcial ordena las tablas y no sobrescribe otro del mismo segu
     assert.equal(uno.tipo, 'parcial');
     assert.deepEqual(uno.colecciones, ['clientes', 'contratos']);
     assert.notEqual(uno.ruta, dos.ruta);
-    await assert.rejects(servicio.generarBackup({ colecciones: ['usuarios'] }), /"usuarios" no es una colección válida/);
+    await assert.rejects(
+        servicio.generarBackup({ colecciones: ['usuarios'] }),
+        /"usuarios" no es una colección válida/
+    );
 });

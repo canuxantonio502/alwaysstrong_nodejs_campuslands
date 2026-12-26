@@ -13,26 +13,37 @@ const capturar = (fn) => {
     const { log, clear } = console;
     console.log = (texto) => lineas.push(sinColor(String(texto)));
     console.clear = () => {};
-    try { fn(); } finally { console.log = log; console.clear = clear; }
+    try {
+        fn();
+    } finally {
+        console.log = log;
+        console.clear = clear;
+    }
     return lineas;
 };
 
 test('encabezado dibuja lo mismo que los bloques que antes se escribían a mano', () => {
-    assert.deepEqual(capturar(() => encabezado('GESTIÓN DE CLIENTES')), [
-        '============================================',
-        '=             GYM ALWAYS STRONG            =',
-        '=------------------------------------------=',
-        '=            GESTIÓN DE CLIENTES           =',
-        '============================================'
-    ]);
+    assert.deepEqual(
+        capturar(() => encabezado('GESTIÓN DE CLIENTES')),
+        [
+            '============================================',
+            '=             GYM ALWAYS STRONG            =',
+            '=------------------------------------------=',
+            '=            GESTIÓN DE CLIENTES           =',
+            '============================================'
+        ]
+    );
 });
 
 test('encabezado sin título dibuja el del menú principal', () => {
-    assert.deepEqual(capturar(() => encabezado()), [
-        '============================================',
-        '=             GYM ALWAYS STRONG            =',
-        '============================================'
-    ]);
+    assert.deepEqual(
+        capturar(() => encabezado()),
+        [
+            '============================================',
+            '=             GYM ALWAYS STRONG            =',
+            '============================================'
+        ]
+    );
 });
 
 test('lineaCentrada mantiene el ancho y recorta títulos demasiado largos', () => {
@@ -52,7 +63,12 @@ test('Cliente usa las mismas reglas de correo y teléfono que validators.js', ()
     assert.ok(esTelefonoValido('5512-3456'));
     assert.ok(!esTelefonoValido('123'));
 
-    const datos = { nombre: 'Ana Lucía', telefono: '55123456', correo: 'ana.morales@example.com', fechaIngreso: '2026-10-05' };
+    const datos = {
+        nombre: 'Ana Lucía',
+        telefono: '55123456',
+        correo: 'ana.morales@example.com',
+        fechaIngreso: '2026-10-05'
+    };
     assert.doesNotThrow(() => new Cliente(datos));
     assert.throws(() => new Cliente({ ...datos, correo: 'ana@' }), /Correo/);
     assert.throws(() => new Cliente({ ...datos, telefono: '123' }), /teléfono/);

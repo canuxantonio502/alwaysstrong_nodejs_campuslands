@@ -49,18 +49,18 @@ class ContratoService {
 
     // Cancelar solo cambia el estado: los seguimientos son el historial físico del cliente
     // y se conservan, igual que los pagos y los planes nutricionales del contrato.
-    async cancelar(idContrato){
+    async cancelar(idContrato) {
         const conn = await this.db.getConnection();
-        try{
+        try {
             await conn.beginTransaction();
 
             // El contrato queda bloqueado hasta el commit, para que dos cancelaciones
             // al mismo tiempo no pasen ambas la revisión del estado.
             const contrato = await this.contratoRepository.buscarPorIdYBloquear(idContrato, conn);
-            if(!contrato){
+            if (!contrato) {
                 throw new Error(`No existe un contrato con ID ${idContrato}.`);
             }
-            if(contrato.estado === 'cancelado'){
+            if (contrato.estado === 'cancelado') {
                 throw new Error('Este contrato ya se encuentra cancelado.');
             }
 
@@ -68,10 +68,10 @@ class ContratoService {
 
             await conn.commit();
             return cancelado;
-        }catch(error){
+        } catch (error) {
             await conn.rollback();
             throw error;
-        }finally{
+        } finally {
             conn.release();
         }
     }

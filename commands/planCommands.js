@@ -1,6 +1,6 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
-import Table from 'cli-table3'
+import Table from 'cli-table3';
 import PlanEntrenamientoService from '../services/planService.js';
 import asignarPlanACliente from './asignarContrato.js';
 import { formatoMoneda } from '../utils/formatters.js';
@@ -10,7 +10,7 @@ const mostrarMenuPlanes = async () => {
     let salir = false;
     const planService = new PlanEntrenamientoService();
 
-    while(!salir){
+    while (!salir) {
         encabezado('GESTIÓN DE PLANES');
 
         const { opcion } = await inquirer.prompt([
@@ -20,19 +20,19 @@ const mostrarMenuPlanes = async () => {
                 message: '¿Qué desea hacer?',
                 loop: false,
                 choices: [
-                    {name: `1. ${chalk.cyan('Crear')} un nuevo plan`, value: 'crear'},
-                    {name: `2. ${chalk.cyan('Asignar')} cliente a un plan`, value: 'asignar'},
-                    {name: `3. ${chalk.cyan('Buscar')} plan por ID`, value: 'buscar'},
-                    {name: `4. ${chalk.cyan('Listar')} todos los planes`, value: 'listar'},
-                    {name: `5. ${chalk.cyan('Actualizar')} plan`, value: 'actualizar'},
-                    {name: `6. ${chalk.cyan('Eliminar')} plan`, value: 'eliminar'},
+                    { name: `1. ${chalk.cyan('Crear')} un nuevo plan`, value: 'crear' },
+                    { name: `2. ${chalk.cyan('Asignar')} cliente a un plan`, value: 'asignar' },
+                    { name: `3. ${chalk.cyan('Buscar')} plan por ID`, value: 'buscar' },
+                    { name: `4. ${chalk.cyan('Listar')} todos los planes`, value: 'listar' },
+                    { name: `5. ${chalk.cyan('Actualizar')} plan`, value: 'actualizar' },
+                    { name: `6. ${chalk.cyan('Eliminar')} plan`, value: 'eliminar' },
                     new inquirer.Separator(),
-                    {name: chalk.red('0. Regresar'), value: 'regresar'}
+                    { name: chalk.red('0. Regresar'), value: 'regresar' }
                 ]
             }
         ]);
 
-        switch(opcion){
+        switch (opcion) {
             case 'crear':
                 encabezado('CREACIÓN DE NUEVO PLAN');
 
@@ -69,7 +69,7 @@ const mostrarMenuPlanes = async () => {
                     console.log(`Plan creado con ID: ${id}`);
                 } catch (error) {
                     console.log(chalk.red(error.message));
-                }                
+                }
                 await pausar();
                 break;
 
@@ -95,9 +95,9 @@ const mostrarMenuPlanes = async () => {
                     const planHallado = await planService.buscarPorId(idPlan);
                     console.log(chalk.blue('============== Plan encontrado ============='));
                     console.log(JSON.stringify(planHallado, null, 2));
-                }catch(error){
+                } catch (error) {
                     console.log(chalk.red(error.message));
-                };
+                }
                 await pausar();
                 break;
 
@@ -116,15 +116,26 @@ const mostrarMenuPlanes = async () => {
                         chalk.cyan.bold('Precio Base')
                     ],
                     chars: {
-                        'top': '═', 'top-mid': '╤', 'top-left': '╔', 'top-right': '╗',
-                        'bottom': '═', 'bottom-mid': '╧', 'bottom-left': '╚', 'bottom-right': '╝',
-                        'left': '║', 'left-mid': '╟', 'mid': '─', 'mid-mid': '┼',
-                        'right': '║', 'right-mid': '╢', 'middle': '│'
+                        top: '═',
+                        'top-mid': '╤',
+                        'top-left': '╔',
+                        'top-right': '╗',
+                        bottom: '═',
+                        'bottom-mid': '╧',
+                        'bottom-left': '╚',
+                        'bottom-right': '╝',
+                        left: '║',
+                        'left-mid': '╟',
+                        mid: '─',
+                        'mid-mid': '┼',
+                        right: '║',
+                        'right-mid': '╢',
+                        middle: '│'
                     } // Este bloque opcional le da un estilo de bordes dobles muy profesional
                 });
 
                 // 2. Recorrer el listado e insertar las filas
-                listaPlanes.forEach(plan => {
+                listaPlanes.forEach((plan) => {
                     table.push([
                         plan.id_plan,
                         plan.nombre,
@@ -197,9 +208,9 @@ const mostrarMenuPlanes = async () => {
                 try {
                     await planService.eliminar(idPlanDE);
                     console.log(chalk.blue('============== Plan eliminado =============='));
-                }catch(error){
+                } catch (error) {
                     console.log(chalk.red(error.message));
-                };
+                }
                 await pausar();
                 break;
             case 'regresar':
@@ -207,6 +218,6 @@ const mostrarMenuPlanes = async () => {
                 console.log(chalk.green(`\nRegresando al menu principal...`));
         }
     }
-}
+};
 
 export default mostrarMenuPlanes;

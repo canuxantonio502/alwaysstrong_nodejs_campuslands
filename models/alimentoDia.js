@@ -1,7 +1,7 @@
 import { aFechaLocal } from '../utils/formatters.js';
 
-class AlimentoDia{
-    constructor({idPlanNutricional, fecha, nombreAlimento, calorias}){
+class AlimentoDia {
+    constructor({ idPlanNutricional, fecha, nombreAlimento, calorias }) {
         this.idPlanNutricional = idPlanNutricional;
         this.fecha = aFechaLocal(fecha);
         this.nombreAlimento = nombreAlimento;
@@ -9,15 +9,15 @@ class AlimentoDia{
         this.validar();
     }
 
-    validar(){
-        if (!this.idPlanNutricional) throw new Error("El id del Plan Nutricional es obligatorio.");
-        if (isNaN(this.fecha.getTime())) throw new Error("La fecha es obligatoria y debe ser válida.");
+    validar() {
+        if (!this.idPlanNutricional) throw new Error('El id del Plan Nutricional es obligatorio.');
+        if (isNaN(this.fecha.getTime())) throw new Error('La fecha es obligatoria y debe ser válida.');
 
-        if (!this.nombreAlimento || this.nombreAlimento.trim().length === 0 || this.nombreAlimento.length > 100){
-            throw new Error("El nombre del alimento es obligatorio y no debe exceder los 100 caracteres.")
-        };
-        if (!Number.isFinite(this.calorias) || this.calorias < 0 || this.calorias > 9999.99){
-            throw new Error("Las calorias son obligatorias y deben estar entre 0 y 9999.99.");
+        if (!this.nombreAlimento || this.nombreAlimento.trim().length === 0 || this.nombreAlimento.length > 100) {
+            throw new Error('El nombre del alimento es obligatorio y no debe exceder los 100 caracteres.');
+        }
+        if (!Number.isFinite(this.calorias) || this.calorias < 0 || this.calorias > 9999.99) {
+            throw new Error('Las calorias son obligatorias y deben estar entre 0 y 9999.99.');
         }
     }
 }

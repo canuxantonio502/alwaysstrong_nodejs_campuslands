@@ -6,7 +6,7 @@ import { COLECCIONES_DISPONIBLES } from './backupService.js';
 class RestoreService {
     constructor(backupRepository = new BackupRepository()) {
         this.backupRepository = backupRepository;
-        this.coleccionesValidas = COLECCIONES_DISPONIBLES.map(c => c.id);
+        this.coleccionesValidas = COLECCIONES_DISPONIBLES.map((c) => c.id);
     }
 
     /**
@@ -19,7 +19,7 @@ class RestoreService {
         await fs.mkdir(rutaCarpeta, { recursive: true });
 
         const archivos = await fs.readdir(rutaCarpeta);
-        const archivosJson = archivos.filter(a => a.toLowerCase().endsWith('.json'));
+        const archivosJson = archivos.filter((a) => a.toLowerCase().endsWith('.json'));
 
         const listaConDetalles = [];
         for (const nombre of archivosJson) {
@@ -92,7 +92,9 @@ class RestoreService {
         // 3. Validar compatibilidad de aplicación y metadatos
         if (parsed.metadata) {
             if (parsed.metadata.app && parsed.metadata.app !== 'alwaysstrong_nodejs_campuslands') {
-                advertencias.push(`El respaldo proviene de una aplicación diferente ('${parsed.metadata.app}'). Proceda con cautela.`);
+                advertencias.push(
+                    `El respaldo proviene de una aplicación diferente ('${parsed.metadata.app}'). Proceda con cautela.`
+                );
             }
         } else {
             advertencias.push('El archivo no incluye sección de metadatos.');
@@ -116,7 +118,7 @@ class RestoreService {
                 continue;
             }
 
-            const nombresColumnasBD = new Set(columnasBD.map(c => c.campo));
+            const nombresColumnasBD = new Set(columnasBD.map((c) => c.campo));
             const filas = parsed.datos[col];
 
             if (!Array.isArray(filas)) {
@@ -158,7 +160,9 @@ class RestoreService {
             app: parsed.metadata?.app || 'Desconocida',
             timestamp: parsed.metadata?.timestamp || null,
             fechaGeneracion: parsed.metadata?.fechaGeneracion || null,
-            tipo: parsed.metadata?.tipo || (parsed.colecciones.length === this.coleccionesValidas.length ? 'completo' : 'parcial'),
+            tipo:
+                parsed.metadata?.tipo ||
+                (parsed.colecciones.length === this.coleccionesValidas.length ? 'completo' : 'parcial'),
             colecciones: parsed.colecciones,
             resumenColecciones: resumenDetallado,
             totalRegistros: totalRegistros
@@ -192,15 +196,19 @@ class RestoreService {
         }
 
         for (const col of colecciones) {
-            const faltantes = this.backupRepository.obtenerDependientes(col)
-                .filter(dep => !colecciones.includes(dep));
+            const faltantes = this.backupRepository
+                .obtenerDependientes(col)
+                .filter((dep) => !colecciones.includes(dep));
             if (faltantes.length === 0) continue;
 
-            const noEstanEnArchivo = faltantes.filter(dep => !enArchivo.includes(dep));
-            const detalle = noEstanEnArchivo.length > 0
-                ? ` El archivo no incluye: ${noEstanEnArchivo.join(', ')}; usa un respaldo completo.`
-                : '';
-            errores.push(`Para restaurar '${col}' también hay que restaurar ${faltantes.join(', ')}, porque dependen de ella.${detalle}`);
+            const noEstanEnArchivo = faltantes.filter((dep) => !enArchivo.includes(dep));
+            const detalle =
+                noEstanEnArchivo.length > 0
+                    ? ` El archivo no incluye: ${noEstanEnArchivo.join(', ')}; usa un respaldo completo.`
+                    : '';
+            errores.push(
+                `Para restaurar '${col}' también hay que restaurar ${faltantes.join(', ')}, porque dependen de ella.${detalle}`
+            );
         }
 
         return errores;
@@ -233,7 +241,9 @@ class RestoreService {
         } catch (error) {
             // Con las claves foráneas activas, MySQL rechaza filas que apuntan a registros inexistentes.
             if (error.code === 'ER_NO_REFERENCED_ROW_2' || error.code === 'ER_ROW_IS_REFERENCED_2') {
-                throw new Error(`El respaldo tiene registros que apuntan a datos que no existen, así que no se restauró nada. Detalle de MySQL: ${error.sqlMessage ?? error.message}`);
+                throw new Error(
+                    `El respaldo tiene registros que apuntan a datos que no existen, así que no se restauró nada. Detalle de MySQL: ${error.sqlMessage ?? error.message}`
+                );
             }
             throw error;
         }

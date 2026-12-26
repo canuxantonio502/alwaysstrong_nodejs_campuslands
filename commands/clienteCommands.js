@@ -76,9 +76,9 @@ const mostrarMenuCliente = async () => {
                     const clienteHallado = await clienteService.buscarPorId(idCliente);
                     console.log(chalk.blue('============ Cliente encontrado ============'));
                     console.log(JSON.stringify(clienteHallado, null, 2));
-                }catch(error){
+                } catch (error) {
                     console.log(chalk.red(error.message));
-                };
+                }
                 await pausar();
                 break;
 
@@ -96,21 +96,27 @@ const mostrarMenuCliente = async () => {
                         chalk.cyan.bold('Activo')
                     ],
                     chars: {
-                        'top': '═', 'top-mid': '╤', 'top-left': '╔', 'top-right': '╗',
-                        'bottom': '═', 'bottom-mid': '╧', 'bottom-left': '╚', 'bottom-right': '╝',
-                        'left': '║', 'left-mid': '╟', 'mid': '─', 'mid-mid': '┼',
-                        'right': '║', 'right-mid': '╢', 'middle': '│'
+                        top: '═',
+                        'top-mid': '╤',
+                        'top-left': '╔',
+                        'top-right': '╗',
+                        bottom: '═',
+                        'bottom-mid': '╧',
+                        'bottom-left': '╚',
+                        'bottom-right': '╝',
+                        left: '║',
+                        'left-mid': '╟',
+                        mid: '─',
+                        'mid-mid': '┼',
+                        right: '║',
+                        'right-mid': '╢',
+                        middle: '│'
                     } // Este bloque opcional le da un estilo de bordes dobles muy profesional
                 });
 
                 // 2. Recorrer el listado e insertar las filas
-                listaClientes.forEach(cliente => {
-                    table.push([
-                        cliente.id_cliente,
-                        cliente.nombre,
-                        cliente.correo,
-                        cliente.estado
-                    ]);
+                listaClientes.forEach((cliente) => {
+                    table.push([cliente.id_cliente, cliente.nombre, cliente.correo, cliente.estado]);
                 });
 
                 // 3. Imprimir el resultado final
@@ -175,9 +181,9 @@ const mostrarMenuCliente = async () => {
                 try {
                     await clienteService.eliminar(idClienteDE);
                     console.log(chalk.blue('============= Cliente eliminado ============'));
-                }catch(error){
+                } catch (error) {
                     console.log(chalk.red(error.message));
-                };
+                }
                 await pausar();
                 break;
             case 'regresar':
@@ -185,6 +191,6 @@ const mostrarMenuCliente = async () => {
                 console.log(chalk.green(`\nRegresando al menu principal...`));
         }
     }
-}
+};
 
 export default mostrarMenuCliente;

@@ -49,7 +49,7 @@ class BackupRepository {
             encontrados.add(actual);
             pendientes.push(...(this.dependientesDirectos[actual] ?? []));
         }
-        return this.ordenTopologico.filter(col => encontrados.has(col));
+        return this.ordenTopologico.filter((col) => encontrados.has(col));
     }
 
     /**
@@ -59,7 +59,7 @@ class BackupRepository {
      */
     async obtenerDatosColeccion(coleccion) {
         const [rows] = await this.pool.query(`SELECT * FROM \`${coleccion}\``);
-        return rows.map(row => {
+        return rows.map((row) => {
             const rowLimpia = { ...row };
             for (const key of Object.keys(rowLimpia)) {
                 if (rowLimpia[key] instanceof Date) {
@@ -78,7 +78,7 @@ class BackupRepository {
     async obtenerColumnasTabla(coleccion) {
         try {
             const [rows] = await this.pool.query(`DESCRIBE \`${coleccion}\``);
-            return rows.map(col => ({
+            return rows.map((col) => ({
                 campo: col.Field,
                 tipo: col.Type,
                 permiteNulo: col.Null === 'YES',
@@ -131,35 +131,36 @@ class BackupRepository {
             // 1. Limpieza en orden inverso de dependencias
             const ordenBorrado = [...this.ordenTopologico]
                 .reverse()
-                .filter(col => coleccionesAProcesar.includes(col));
+                .filter((col) => coleccionesAProcesar.includes(col));
 
             for (const col of ordenBorrado) {
                 await conn.query(`DELETE FROM \`${col}\``);
             }
 
             // 2. Inserción en orden de dependencias
-            const ordenInsercion = this.ordenTopologico
-                .filter(col => coleccionesAProcesar.includes(col));
+            const ordenInsercion = this.ordenTopologico.filter((col) => coleccionesAProcesar.includes(col));
 
             for (const col of ordenInsercion) {
                 const filas = datosPorColeccion[col] || [];
                 let contador = 0;
 
                 const [descripcion] = await conn.query(`DESCRIBE \`${col}\``);
-                const tiposPorColumna = new Map(descripcion.map(c => [c.Field, String(c.Type).toLowerCase()]));
+                const tiposPorColumna = new Map(descripcion.map((c) => [c.Field, String(c.Type).toLowerCase()]));
 
                 for (const fila of filas) {
                     const columnas = Object.keys(fila);
                     if (columnas.length === 0) continue;
 
-                    const desconocidas = columnas.filter(campo => !tiposPorColumna.has(campo));
+                    const desconocidas = columnas.filter((campo) => !tiposPorColumna.has(campo));
                     if (desconocidas.length > 0) {
-                        throw new Error(`La colección '${col}' trae campos que no existen en la tabla: ${desconocidas.join(', ')}.`);
+                        throw new Error(
+                            `La colección '${col}' trae campos que no existen en la tabla: ${desconocidas.join(', ')}.`
+                        );
                     }
 
                     // Solo las columnas DATE se normalizan; un texto como "2026-09-25 subió de peso"
                     // en comentarios debe quedar tal cual.
-                    const valores = columnas.map(campo => {
+                    const valores = columnas.map((campo) => {
                         const val = fila[campo];
                         if (val === undefined || val === null) return null;
                         if (tiposPorColumna.get(campo) === 'date' && (val instanceof Date || typeof val === 'string')) {
@@ -169,7 +170,7 @@ class BackupRepository {
                         return val;
                     });
 
-                    const columnasEscapadas = columnas.map(c => `\`${c}\``).join(', ');
+                    const columnasEscapadas = columnas.map((c) => `\`${c}\``).join(', ');
                     const placeholders = columnas.map(() => '?').join(', ');
                     const sql = `INSERT INTO \`${col}\` (${columnasEscapadas}) VALUES (${placeholders})`;
 
