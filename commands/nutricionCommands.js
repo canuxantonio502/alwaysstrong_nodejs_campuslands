@@ -113,13 +113,19 @@ const mostrarMenuNutricion = async () => {
                 ]);
                 // Una fecha mal escrita lanza un error; sin el try, cerraría la app entera.
                 try {
-                    const filas = await nutricionService.reporteSemanal(datos.idPlanNutricional, datos.desde, datos.hasta);
+                    const filas = await nutricionService.reporteSemanal(
+                        datos.idPlanNutricional,
+                        datos.desde,
+                        datos.hasta
+                    );
 
                     if (!filas.length) {
                         console.log(chalk.yellow('No hay registros de alimentos para ese rango.'));
                     } else {
-                        const table = new Table({ head: [chalk.cyan.bold('Fecha'), chalk.cyan.bold('Calorías del día')] });
-                        filas.forEach(f => table.push([formatoFechaVisible(f.fecha), f.total_calorias]));
+                        const table = new Table({
+                            head: [chalk.cyan.bold('Fecha'), chalk.cyan.bold('Calorías del día')]
+                        });
+                        filas.forEach((f) => table.push([formatoFechaVisible(f.fecha), f.total_calorias]));
                         console.log(table.toString());
                         const promedio = filas.reduce((sum, f) => sum + Number(f.total_calorias), 0) / filas.length;
                         console.log(chalk.blue(`Promedio diario: ${promedio.toFixed(2)} kcal`));

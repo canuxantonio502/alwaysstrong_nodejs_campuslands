@@ -11,7 +11,7 @@ class ContratoFactory {
             precio: Number(plan.precio_base),
             fechaInicio: inicio.toDate(),
             fechaFin: inicio.add(Number(plan.duracion_semanas), 'week').toDate(),
-            estado: 'activo',
+            estado: 'activo'
         });
     }
 }

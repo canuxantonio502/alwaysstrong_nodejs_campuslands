@@ -66,7 +66,7 @@ const menuRestore = async () => {
                     type: 'input',
                     name: 'rutaManual',
                     message: 'Ingrese la ruta absoluta o relativa al archivo .json de respaldo: ',
-                    validate: (input) => input.trim().length > 0 ? true : 'Debe ingresar una ruta válida.'
+                    validate: (input) => (input.trim().length > 0 ? true : 'Debe ingresar una ruta válida.')
                 }
             ]);
             rutaFinal = path.resolve(rutaManual.trim());
@@ -92,7 +92,7 @@ const menuRestore = async () => {
 
             if (validacion.advertencias.length > 0) {
                 console.log(chalk.yellow('\nAdvertencias adicionales:'));
-                validacion.advertencias.forEach(adv => console.log(chalk.yellow(`  • ${adv}`)));
+                validacion.advertencias.forEach((adv) => console.log(chalk.yellow(`  • ${adv}`)));
             }
 
             console.log(chalk.gray('\nPor seguridad, la restauración ha sido bloqueada.'));
@@ -104,20 +104,21 @@ const menuRestore = async () => {
         console.log(chalk.green.bold('\n✔ COMPATIBILIDAD VALIDADA CORRECTAMENTE'));
         if (validacion.advertencias.length > 0) {
             console.log(chalk.yellow('\nAdvertencias detectadas:'));
-            validacion.advertencias.forEach(adv => console.log(chalk.yellow(`  • ${adv}`)));
+            validacion.advertencias.forEach((adv) => console.log(chalk.yellow(`  • ${adv}`)));
         }
 
         const resumen = validacion.resumen;
         console.log(chalk.white(`\nArchivo:       ${chalk.cyan.bold(resumen.archivo)}`));
         console.log(chalk.white(`Aplicación:    ${chalk.cyan(resumen.app)} (v${resumen.version})`));
         console.log(chalk.white(`Timestamp:     ${chalk.cyan(resumen.timestamp ?? 'N/A')}`));
-        console.log(chalk.white(`Modalidad:     ${resumen.tipo === 'completo' ? chalk.green('Respaldo Completo') : chalk.yellow('Respaldo Parcial')}`));
+        console.log(
+            chalk.white(
+                `Modalidad:     ${resumen.tipo === 'completo' ? chalk.green('Respaldo Completo') : chalk.yellow('Respaldo Parcial')}`
+            )
+        );
 
         const tableDetalles = new Table({
-            head: [
-                chalk.cyan.bold('Colección / Tabla'),
-                chalk.cyan.bold('Registros en Respaldo')
-            ]
+            head: [chalk.cyan.bold('Colección / Tabla'), chalk.cyan.bold('Registros en Respaldo')]
         });
 
         for (const [col, cant] of Object.entries(resumen.resumenColecciones)) {
@@ -136,8 +137,14 @@ const menuRestore = async () => {
                     message: '¿Cómo desea aplicar la restauración?',
                     loop: false,
                     choices: [
-                        { name: `1. Restaurar ${chalk.green('todas')} las colecciones del archivo (${resumen.colecciones.length})`, value: 'todas' },
-                        { name: `2. ${chalk.cyan('Seleccionar')} colecciones específicas a restaurar`, value: 'seleccionar' },
+                        {
+                            name: `1. Restaurar ${chalk.green('todas')} las colecciones del archivo (${resumen.colecciones.length})`,
+                            value: 'todas'
+                        },
+                        {
+                            name: `2. ${chalk.cyan('Seleccionar')} colecciones específicas a restaurar`,
+                            value: 'seleccionar'
+                        },
                         new inquirer.Separator(),
                         { name: chalk.red('0. Cancelar y volver'), value: 'cancelar' }
                     ]
@@ -156,11 +163,11 @@ const menuRestore = async () => {
                         type: 'checkbox',
                         name: 'coleccionesElegidas',
                         message: 'Marque las colecciones que desea restaurar:',
-                        choices: resumen.colecciones.map(c => ({
+                        choices: resumen.colecciones.map((c) => ({
                             name: `${c} (${resumen.resumenColecciones[c] ?? 0} registros)`,
                             value: c
                         })),
-                        validate: (input) => input.length > 0 ? true : 'Debe seleccionar al menos una colección.'
+                        validate: (input) => (input.length > 0 ? true : 'Debe seleccionar al menos una colección.')
                     }
                 ]);
                 coleccionesARestaurar = coleccionesElegidas;
@@ -193,7 +200,9 @@ const menuRestore = async () => {
         ]);
 
         if (!confirmar) {
-            console.log(chalk.yellow('\nOperación cancelada por el usuario. No se modificó ningún dato en la base de datos.'));
+            console.log(
+                chalk.yellow('\nOperación cancelada por el usuario. No se modificó ningún dato en la base de datos.')
+            );
             await pausar();
             continue;
         }
@@ -209,10 +218,7 @@ const menuRestore = async () => {
             console.log(chalk.green.bold('\n✔ ¡RESTAURACIÓN COMPLETADA CON ÉXITO!'));
 
             const tableResultado = new Table({
-                head: [
-                    chalk.cyan.bold('Colección / Tabla'),
-                    chalk.cyan.bold('Registros Restaurados')
-                ]
+                head: [chalk.cyan.bold('Colección / Tabla'), chalk.cyan.bold('Registros Restaurados')]
             });
 
             for (const [col, cant] of Object.entries(resultadoRestauracion.coleccionesRestauradas)) {
@@ -226,7 +232,11 @@ const menuRestore = async () => {
             console.log('\n' + tableResultado.toString());
         } catch (error) {
             console.log(chalk.red.bold(`\n✖ Error crítico durante la restauración: ${error.message}`));
-            console.log(chalk.yellow('La transacción fue revertida (ROLLBACK). La base de datos permanece en su estado anterior.'));
+            console.log(
+                chalk.yellow(
+                    'La transacción fue revertida (ROLLBACK). La base de datos permanece en su estado anterior.'
+                )
+            );
         }
 
         await pausar();

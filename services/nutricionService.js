@@ -26,7 +26,9 @@ class NutricionService {
         const antesDelInicio = plan.fecha_inicio && fecha < plan.fecha_inicio;
         const despuesDelFin = plan.fecha_fin && fecha > plan.fecha_fin;
         if (antesDelInicio || despuesDelFin) {
-            throw new Error(`La fecha debe estar entre ${formatoFechaVisible(plan.fecha_inicio)} y ${formatoFechaVisible(plan.fecha_fin)} (vigencia del plan).`);
+            throw new Error(
+                `La fecha debe estar entre ${formatoFechaVisible(plan.fecha_inicio)} y ${formatoFechaVisible(plan.fecha_fin)} (vigencia del plan).`
+            );
         }
 
         const alimento = new AlimentoDia(datos); // valida tipo/rango de calorías

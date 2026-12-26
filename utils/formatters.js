@@ -31,9 +31,8 @@ export const formatoFechaMySQL = (valor) => {
     return fecha && dayjs(fecha).format(FORMATO_FECHA);
 };
 
-
 export const formatoMoneda = (monto) => `Q${Number(monto ?? 0).toFixed(2)}`;
 
 // Para mostrar fechas que vienen de MySQL en las tablas. mysql2 las entrega a medianoche local,
 // así que se formatean en hora local; toISOString() las pasaría a UTC.
-export const formatoFechaVisible = (fecha) => fecha ? dayjs(fecha).format(FORMATO_FECHA) : '-';
+export const formatoFechaVisible = (fecha) => (fecha ? dayjs(fecha).format(FORMATO_FECHA) : '-');

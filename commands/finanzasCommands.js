@@ -52,7 +52,11 @@ const mostrarMenuFinanzas = async () => {
             case 'egreso': {
                 encabezado('REGISTRO DE EGRESO');
                 const datos = await inquirer.prompt([
-                    { type: 'input', name: 'categoria', message: 'Categoría (suplementos, servicios, gastos operativos...): ' },
+                    {
+                        type: 'input',
+                        name: 'categoria',
+                        message: 'Categoría (suplementos, servicios, gastos operativos...): '
+                    },
                     { type: 'number', step: 'any', name: 'monto', message: 'Monto: ' },
                     { type: 'input', name: 'fecha', message: 'Fecha (AAAA-MM-DD): ' }
                 ]);
@@ -71,13 +75,27 @@ const mostrarMenuFinanzas = async () => {
                 encabezado('LISTADO DE MOVIMIENTOS');
                 const movimientos = await finanzasService.listar();
                 const table = new Table({
-                    head: [chalk.cyan.bold('ID'), chalk.cyan.bold('Tipo'), chalk.cyan.bold('Categoría'), chalk.cyan.bold('Monto'), chalk.cyan.bold('Fecha'), chalk.cyan.bold('Cliente'), chalk.cyan.bold('Contrato')]
+                    head: [
+                        chalk.cyan.bold('ID'),
+                        chalk.cyan.bold('Tipo'),
+                        chalk.cyan.bold('Categoría'),
+                        chalk.cyan.bold('Monto'),
+                        chalk.cyan.bold('Fecha'),
+                        chalk.cyan.bold('Cliente'),
+                        chalk.cyan.bold('Contrato')
+                    ]
                 });
-                movimientos.forEach(m => table.push([
-                    m.id_movimiento,
-                    m.tipo === 'ingreso' ? chalk.green(m.tipo) : chalk.red(m.tipo),
-                    m.categoria, formatoMoneda(m.monto), formatoFechaVisible(m.fecha), m.id_cliente ?? '-', m.id_contrato ?? '-'
-                ]));
+                movimientos.forEach((m) =>
+                    table.push([
+                        m.id_movimiento,
+                        m.tipo === 'ingreso' ? chalk.green(m.tipo) : chalk.red(m.tipo),
+                        m.categoria,
+                        formatoMoneda(m.monto),
+                        formatoFechaVisible(m.fecha),
+                        m.id_cliente ?? '-',
+                        m.id_contrato ?? '-'
+                    ])
+                );
                 console.log(table.toString());
                 await pausar();
                 break;
@@ -85,11 +103,13 @@ const mostrarMenuFinanzas = async () => {
 
             case 'balanceCliente': {
                 encabezado('BALANCE POR CLIENTE');
-                const { idCliente } = await inquirer.prompt([{
-                    type: 'number',
-                    name: 'idCliente',
-                    message: 'ID del cliente: '
-                }]);
+                const { idCliente } = await inquirer.prompt([
+                    {
+                        type: 'number',
+                        name: 'idCliente',
+                        message: 'ID del cliente: '
+                    }
+                ]);
                 const balance = await finanzasService.balancePorCliente(idCliente);
                 console.log(chalk.blue(`Ingresos: ${formatoMoneda(balance.total_ingresos)}`));
                 console.log(chalk.blue(`Egresos:  ${formatoMoneda(balance.total_egresos)}`));
@@ -102,10 +122,10 @@ const mostrarMenuFinanzas = async () => {
             case 'balanceFecha': {
                 encabezado('BALANCE POR FECHA');
                 const { desde, hasta } = await inquirer.prompt([
-                    { 
+                    {
                         type: 'input',
                         name: 'desde',
-                        message: 'Desde (AAAA-MM-DD): ' 
+                        message: 'Desde (AAAA-MM-DD): '
                     },
                     {
                         type: 'input',

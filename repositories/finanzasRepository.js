@@ -1,21 +1,28 @@
 import pool from '../config/database.js';
 import { formatoFechaMySQL } from '../utils/formatters.js';
 
-class FinanzasRepository{
-    async crear(movimiento, conn = pool){
+class FinanzasRepository {
+    async crear(movimiento, conn = pool) {
         const [result] = await conn.query(
-            "INSERT INTO movimientos_financieros (id_cliente, id_contrato, tipo, categoria, monto, fecha) VALUES (?, ?, ?, ?, ?, ?)",
-            [movimiento.idCliente, movimiento.idContrato, movimiento.tipo, movimiento.categoria, movimiento.monto, formatoFechaMySQL(movimiento.fecha)]
+            'INSERT INTO movimientos_financieros (id_cliente, id_contrato, tipo, categoria, monto, fecha) VALUES (?, ?, ?, ?, ?, ?)',
+            [
+                movimiento.idCliente,
+                movimiento.idContrato,
+                movimiento.tipo,
+                movimiento.categoria,
+                movimiento.monto,
+                formatoFechaMySQL(movimiento.fecha)
+            ]
         );
         return result.insertId;
     }
 
     async listar() {
-        const [rows] = await pool.query("SELECT * FROM movimientos_financieros ORDER BY fecha DESC");
+        const [rows] = await pool.query('SELECT * FROM movimientos_financieros ORDER BY fecha DESC');
         return rows;
     }
 
-    async balancePorCliente(idCliente){
+    async balancePorCliente(idCliente) {
         const [rows] = await pool.query(
             `SELECT
                 SUM(CASE WHEN tipo = 'ingreso' THEN monto ELSE 0 END) AS total_ingresos,
@@ -27,7 +34,7 @@ class FinanzasRepository{
         return rows[0];
     }
 
-    async balancePorFecha(desde, hasta){
+    async balancePorFecha(desde, hasta) {
         const [rows] = await pool.query(
             `SELECT
                 SUM(CASE WHEN tipo = 'ingreso' THEN monto ELSE 0 END) AS total_ingresos,
