@@ -32,7 +32,9 @@ class ClienteService {
             return await this.clienteRepository.eliminar(id);
         } catch (error) {
             if (error.code === 'ER_ROW_IS_REFERENCED_2') {
-                throw new Error(`No se puede eliminar el cliente ${id} porque tiene contratos o movimientos registrados.`);
+                throw new Error(
+                    `No se puede eliminar el cliente ${id} porque tiene contratos o movimientos registrados.`
+                );
             }
             throw error;
         }

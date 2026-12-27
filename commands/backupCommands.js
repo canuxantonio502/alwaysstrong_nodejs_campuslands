@@ -41,7 +41,7 @@ const menuBackup = async () => {
             }
 
             case 'personalizado': {
-                const choices = COLECCIONES_DISPONIBLES.map(col => ({
+                const choices = COLECCIONES_DISPONIBLES.map((col) => ({
                     name: `${chalk.bold(col.nombre)} - ${chalk.gray(col.descripcion)}`,
                     value: col.id
                 }));
@@ -94,13 +94,12 @@ const mostrarResultadoBackup = (resultado) => {
     console.log(chalk.white(`Archivo:    ${chalk.yellow.bold(resultado.archivo)}`));
     console.log(chalk.white(`Ubicación:  ${chalk.cyan(resultado.ruta)}`));
     console.log(chalk.white(`Timestamp:  ${chalk.cyan(resultado.timestamp)}`));
-    console.log(chalk.white(`Modalidad:  ${resultado.tipo === 'completo' ? chalk.green('Completo') : chalk.yellow('Parcial')}`));
+    console.log(
+        chalk.white(`Modalidad:  ${resultado.tipo === 'completo' ? chalk.green('Completo') : chalk.yellow('Parcial')}`)
+    );
 
     const table = new Table({
-        head: [
-            chalk.cyan.bold('Colección / Tabla'),
-            chalk.cyan.bold('Registros Respaldados')
-        ]
+        head: [chalk.cyan.bold('Colección / Tabla'), chalk.cyan.bold('Registros Respaldados')]
     });
 
     for (const [col, cantidad] of Object.entries(resultado.resumen)) {

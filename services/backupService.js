@@ -5,18 +5,34 @@ import BackupRepository from '../repositories/backupRepository.js';
 
 export const COLECCIONES_DISPONIBLES = [
     { id: 'clientes', nombre: 'Clientes', descripcion: 'Datos personales y estado de los clientes' },
-    { id: 'planes_entrenamiento', nombre: 'Planes de entrenamiento', descripcion: 'Catálogo de planes, niveles y tarifas base' },
+    {
+        id: 'planes_entrenamiento',
+        nombre: 'Planes de entrenamiento',
+        descripcion: 'Catálogo de planes, niveles y tarifas base'
+    },
     { id: 'contratos', nombre: 'Contratos', descripcion: 'Contratos asociados a clientes y planes' },
-    { id: 'seguimientos', nombre: 'Seguimientos físicos', descripcion: 'Historial de peso, medidas y evolución física' },
-    { id: 'planes_nutricionales', nombre: 'Planes nutricionales', descripcion: 'Planes alimenticios asociados a contratos' },
+    {
+        id: 'seguimientos',
+        nombre: 'Seguimientos físicos',
+        descripcion: 'Historial de peso, medidas y evolución física'
+    },
+    {
+        id: 'planes_nutricionales',
+        nombre: 'Planes nutricionales',
+        descripcion: 'Planes alimenticios asociados a contratos'
+    },
     { id: 'alimentos_dia', nombre: 'Alimentos por día', descripcion: 'Detalle de comidas y calorías registradas' },
-    { id: 'movimientos_financieros', nombre: 'Movimientos financieros', descripcion: 'Registro de ingresos y egresos del gimnasio' }
+    {
+        id: 'movimientos_financieros',
+        nombre: 'Movimientos financieros',
+        descripcion: 'Registro de ingresos y egresos del gimnasio'
+    }
 ];
 
 class BackupService {
     constructor(backupRepository = new BackupRepository()) {
         this.backupRepository = backupRepository;
-        this.coleccionesValidas = COLECCIONES_DISPONIBLES.map(c => c.id);
+        this.coleccionesValidas = COLECCIONES_DISPONIBLES.map((c) => c.id);
     }
 
     /**

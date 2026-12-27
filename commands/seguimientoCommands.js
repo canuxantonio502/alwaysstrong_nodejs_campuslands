@@ -30,7 +30,9 @@ const mostrarMenuSeguimiento = async () => {
         switch (opcion) {
             case 'crear': {
                 encabezado('REGISTRO DE AVANCE');
-                const { idContrato } = await inquirer.prompt([{ type: 'number', name: 'idContrato', message: 'ID del contrato: ' }]);
+                const { idContrato } = await inquirer.prompt([
+                    { type: 'number', name: 'idContrato', message: 'ID del contrato: ' }
+                ]);
 
                 // Se revisa el contrato antes de pedir los datos del avance
                 try {
@@ -56,11 +58,22 @@ const mostrarMenuSeguimiento = async () => {
 
             case 'listar': {
                 encabezado('PROCESO CRONOLÓGICO');
-                const { idContrato } = await inquirer.prompt([{ type: 'number', name: 'idContrato', message: 'ID del contrato: ' }]);
+                const { idContrato } = await inquirer.prompt([
+                    { type: 'number', name: 'idContrato', message: 'ID del contrato: ' }
+                ]);
                 const delContrato = await seguimientoService.listarPorContrato(idContrato);
 
-                const table = new Table({ head: [chalk.cyan.bold('Fecha'), chalk.cyan.bold('Peso'), chalk.cyan.bold('Grasa %'), chalk.cyan.bold('Comentarios')] });
-                delContrato.forEach(s => table.push([formatoFechaVisible(s.fecha), s.peso, s.grasa_corporal, s.comentarios]));
+                const table = new Table({
+                    head: [
+                        chalk.cyan.bold('Fecha'),
+                        chalk.cyan.bold('Peso'),
+                        chalk.cyan.bold('Grasa %'),
+                        chalk.cyan.bold('Comentarios')
+                    ]
+                });
+                delContrato.forEach((s) =>
+                    table.push([formatoFechaVisible(s.fecha), s.peso, s.grasa_corporal, s.comentarios])
+                );
                 console.log(table.toString());
                 await pausar();
                 break;
@@ -68,7 +81,9 @@ const mostrarMenuSeguimiento = async () => {
 
             case 'eliminar': {
                 encabezado('ELIMINAR REGISTRO');
-                const { idSeguimiento } = await inquirer.prompt([{ type: 'number', name: 'idSeguimiento', message: 'ID del registro a eliminar: ' }]);
+                const { idSeguimiento } = await inquirer.prompt([
+                    { type: 'number', name: 'idSeguimiento', message: 'ID del registro a eliminar: ' }
+                ]);
                 try {
                     await seguimientoService.eliminar(idSeguimiento);
                     console.log(chalk.green('Registro eliminado.'));

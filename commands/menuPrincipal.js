@@ -15,7 +15,7 @@ import { encabezado } from '../utils/consola.js';
 const mostrarMenuPrincipal = async () => {
     let salir = false;
 
-    while(!salir){
+    while (!salir) {
         encabezado();
 
         const { opcion } = await inquirer.prompt([
@@ -25,22 +25,22 @@ const mostrarMenuPrincipal = async () => {
                 message: '¿Qué módulo deseas gestionar?',
                 loop: false,
                 choices: [
-                    {name: `1. Gestión de ${chalk.cyan('Clientes')}`, value: 'clientes'},
-                    {name: `2. Gestión de ${chalk.cyan('Planes de entrenamiento')}`, value: 'planes'},
-                    {name: `3. Gestión de ${chalk.cyan('Contratos')}`, value: 'contratos'},
-                    {name: `4. Gestión de ${chalk.cyan('Seguimientos')}`, value: 'seguimientos'},
-                    {name: `5. Gestión de ${chalk.cyan('Nutrición')}`, value: 'nutrición'},
-                    {name: `6. Gestión de ${chalk.cyan('Finanzas')}`, value: 'finanzas'},
-                    {name: `7. ${chalk.cyan('Exportar')} progreso de cliente`, value: 'exportar'},
-                    {name: `8. ${chalk.cyan('Backup')} (Copia de seguridad)`, value: 'backup'},
-                    {name: `9. ${chalk.cyan('Restore')} (Restaurar copia de seguridad)`, value: 'restore'},
+                    { name: `1. Gestión de ${chalk.cyan('Clientes')}`, value: 'clientes' },
+                    { name: `2. Gestión de ${chalk.cyan('Planes de entrenamiento')}`, value: 'planes' },
+                    { name: `3. Gestión de ${chalk.cyan('Contratos')}`, value: 'contratos' },
+                    { name: `4. Gestión de ${chalk.cyan('Seguimientos')}`, value: 'seguimientos' },
+                    { name: `5. Gestión de ${chalk.cyan('Nutrición')}`, value: 'nutrición' },
+                    { name: `6. Gestión de ${chalk.cyan('Finanzas')}`, value: 'finanzas' },
+                    { name: `7. ${chalk.cyan('Exportar')} progreso de cliente`, value: 'exportar' },
+                    { name: `8. ${chalk.cyan('Backup')} (Copia de seguridad)`, value: 'backup' },
+                    { name: `9. ${chalk.cyan('Restore')} (Restaurar copia de seguridad)`, value: 'restore' },
                     new inquirer.Separator(),
-                    {name: chalk.red('0. Salir'), value: 'salir'}
+                    { name: chalk.red('0. Salir'), value: 'salir' }
                 ]
             }
         ]);
 
-        switch(opcion){
+        switch (opcion) {
             case 'clientes':
                 await menuClientes();
                 break;
@@ -49,7 +49,7 @@ const mostrarMenuPrincipal = async () => {
                 break;
             case 'contratos':
                 await menuContratos();
-                break; 
+                break;
             case 'seguimientos':
                 await menuSeguimiento();
                 break;
@@ -71,13 +71,13 @@ const mostrarMenuPrincipal = async () => {
             case 'salir':
                 salir = true;
                 console.log(chalk.green(`\nCerrando el sistema... Feliz día!!!`));
-                
-                if (pool){
+
+                if (pool) {
                     await pool.end();
                 }
                 break;
         }
     }
-}
+};
 
 export default mostrarMenuPrincipal;

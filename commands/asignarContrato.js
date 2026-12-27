@@ -20,27 +20,29 @@ const asignarPlanACliente = async () => {
             name: 'idCliente',
             message: 'Seleccione el cliente:',
             loop: false,
-            choices: clientes.map(cliente => ({
+            choices: clientes.map((cliente) => ({
                 name: `${cliente.nombre} (ID ${cliente.id_cliente})`,
-                value: cliente.id_cliente,
-            })),
+                value: cliente.id_cliente
+            }))
         },
         {
             type: 'select',
             name: 'idPlan',
             message: 'Seleccione el plan:',
-            choices: planes.map(plan => ({
+            choices: planes.map((plan) => ({
                 name: `${plan.nombre} - ${plan.nivel} - ${formatoMoneda(plan.precio_base)}`,
-                value: plan.id_plan,
-            })),
-        },
+                value: plan.id_plan
+            }))
+        }
     ]);
 
-    const cliente = clientes.find(item => item.id_cliente === respuestas.idCliente);
-    const plan = planes.find(item => item.id_plan === respuestas.idPlan);
+    const cliente = clientes.find((item) => item.id_cliente === respuestas.idCliente);
+    const plan = planes.find((item) => item.id_plan === respuestas.idPlan);
     const idContrato = await new ContratoService().asociarClientePlan(cliente, plan);
 
-    console.log(chalk.green(`Contrato ${idContrato} creado automáticamente para ${cliente.nombre} con el plan ${plan.nombre}.`));
+    console.log(
+        chalk.green(`Contrato ${idContrato} creado automáticamente para ${cliente.nombre} con el plan ${plan.nombre}.`)
+    );
 };
 
 export default asignarPlanACliente;

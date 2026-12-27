@@ -1,6 +1,6 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
-import Table from 'cli-table3'
+import Table from 'cli-table3';
 import ContratoService from '../services/contratoService.js';
 import { formatoFechaVisible, formatoMoneda } from '../utils/formatters.js';
 import { pausar, encabezado } from '../utils/consola.js';
@@ -29,7 +29,6 @@ const mostrarMenuContratos = async () => {
         ]);
 
         switch (opcion) {
-
             case 'buscar':
                 encabezado('BÚSQUEDA DE CONTRATO');
                 const { idContrato } = await inquirer.prompt([
@@ -45,7 +44,7 @@ const mostrarMenuContratos = async () => {
                     console.log(JSON.stringify(contratoHallado, null, 2));
                 } catch (error) {
                     console.log(chalk.red(error.message));
-                };
+                }
                 await pausar();
                 break;
 
@@ -66,15 +65,26 @@ const mostrarMenuContratos = async () => {
                         chalk.cyan.bold('estado')
                     ],
                     chars: {
-                        'top': '═', 'top-mid': '╤', 'top-left': '╔', 'top-right': '╗',
-                        'bottom': '═', 'bottom-mid': '╧', 'bottom-left': '╚', 'bottom-right': '╝',
-                        'left': '║', 'left-mid': '╟', 'mid': '─', 'mid-mid': '┼',
-                        'right': '║', 'right-mid': '╢', 'middle': '│'
+                        top: '═',
+                        'top-mid': '╤',
+                        'top-left': '╔',
+                        'top-right': '╗',
+                        bottom: '═',
+                        'bottom-mid': '╧',
+                        'bottom-left': '╚',
+                        'bottom-right': '╝',
+                        left: '║',
+                        'left-mid': '╟',
+                        mid: '─',
+                        'mid-mid': '┼',
+                        right: '║',
+                        'right-mid': '╢',
+                        middle: '│'
                     } // Este bloque opcional le da un estilo de bordes dobles muy profesional
                 });
 
                 // 2. Recorrer el listado e insertar las filas
-                listaContratos.forEach(contrato => {
+                listaContratos.forEach((contrato) => {
                     table.push([
                         contrato.id_contrato,
                         contrato.id_cliente,
@@ -125,7 +135,7 @@ const mostrarMenuContratos = async () => {
             case 'eliminar':
                 encabezado('CANCELACIÓN DE CONTRATO');
                 const { idContratoDE } = await inquirer.prompt([
-                    { 
+                    {
                         type: 'number',
                         name: 'idContratoDE',
                         message: 'Ingrese el ID del contrato: '
@@ -144,6 +154,6 @@ const mostrarMenuContratos = async () => {
                 console.log(chalk.green(`\nRegresando al menu principal...`));
         }
     }
-}
+};
 
 export default mostrarMenuContratos;

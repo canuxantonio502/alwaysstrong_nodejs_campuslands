@@ -18,49 +18,119 @@ const reglas = [
         Modelo: Cliente,
         base: { nombre: 'Ana Lucía', telefono: '55123456', correo: 'ana@example.com', fechaIngreso: '2026-10-05' },
         acepta: [
-            { nombre: 'Ana' }, { nombre: 'a'.repeat(100) },
-            { correo: 'ana@correo.com.gt' }, { correo: 'ana.perez+gym@mail.example.com' },
-            { telefono: '+502 5512-3456' }, { estado: 'activo' }, { estado: 'inactivo' }
+            { nombre: 'Ana' },
+            { nombre: 'a'.repeat(100) },
+            { correo: 'ana@correo.com.gt' },
+            { correo: 'ana.perez+gym@mail.example.com' },
+            { telefono: '+502 5512-3456' },
+            { estado: 'activo' },
+            { estado: 'inactivo' }
         ],
         rechaza: [
-            [{ nombre: '' }, /nombre/], [{ nombre: 'Al' }, /nombre/], [{ nombre: '   a   ' }, /nombre/], [{ nombre: 'a'.repeat(101) }, /nombre/],
-            [{ correo: undefined }, /Correo/], [{ correo: 'ana@' }, /Correo/], [{ correo: 'ana@example' }, /Correo/],
-            [{ correo: 'ana@.com' }, /Correo/], [{ correo: 'ana@a..com' }, /Correo/], [{ correo: `${'a'.repeat(100)}@example.com` }, /Correo/],
-            [{ telefono: '1234567' }, /teléfono/], [{ telefono: '5512345a' }, /teléfono/],
-            [{ fechaIngreso: '' }, /fecha de ingreso/], [{ fechaIngreso: '05/10/2026' }, /fecha de ingreso/],
-            [{ estado: '' }, /Estado inválido/], [{ estado: 'suspendido' }, /Estado inválido/]
+            [{ nombre: '' }, /nombre/],
+            [{ nombre: 'Al' }, /nombre/],
+            [{ nombre: '   a   ' }, /nombre/],
+            [{ nombre: 'a'.repeat(101) }, /nombre/],
+            [{ correo: undefined }, /Correo/],
+            [{ correo: 'ana@' }, /Correo/],
+            [{ correo: 'ana@example' }, /Correo/],
+            [{ correo: 'ana@.com' }, /Correo/],
+            [{ correo: 'ana@a..com' }, /Correo/],
+            [{ correo: `${'a'.repeat(100)}@example.com` }, /Correo/],
+            [{ telefono: '1234567' }, /teléfono/],
+            [{ telefono: '5512345a' }, /teléfono/],
+            [{ fechaIngreso: '' }, /fecha de ingreso/],
+            [{ fechaIngreso: '05/10/2026' }, /fecha de ingreso/],
+            [{ estado: '' }, /Estado inválido/],
+            [{ estado: 'suspendido' }, /Estado inválido/]
         ]
     },
     {
         Modelo: PlanEntrenamiento,
         base: { nombre: 'Espartano', duracionSemanas: 12, metasFisicas: 'Fuerza', nivel: 'avanzado', precioBase: 500 },
-        acepta: [{ duracionSemanas: 1 }, { precioBase: 0 }, { precioBase: 199.99 }, { nivel: undefined }, { metasFisicas: '' }, { metasFisicas: 'a'.repeat(250) }],
+        acepta: [
+            { duracionSemanas: 1 },
+            { precioBase: 0 },
+            { precioBase: 199.99 },
+            { nivel: undefined },
+            { metasFisicas: '' },
+            { metasFisicas: 'a'.repeat(250) }
+        ],
         rechaza: [
-            [{ nombre: 'ab' }, /nombre/], [{ nombre: 'a'.repeat(101) }, /nombre/],
-            [{ duracionSemanas: undefined }, /duración/], [{ duracionSemanas: 0 }, /duración/], [{ duracionSemanas: 1.5 }, /duración/], [{ duracionSemanas: '12' }, /duración/],
-            [{ metasFisicas: 'a'.repeat(251) }, /metas/], [{ nivel: 'experto' }, /nivel/], [{ nivel: '' }, /nivel/],
-            [{ precioBase: undefined }, /precio/], [{ precioBase: -1 }, /precio/], [{ precioBase: NaN }, /precio/]
+            [{ nombre: 'ab' }, /nombre/],
+            [{ nombre: 'a'.repeat(101) }, /nombre/],
+            [{ duracionSemanas: undefined }, /duración/],
+            [{ duracionSemanas: 0 }, /duración/],
+            [{ duracionSemanas: 1.5 }, /duración/],
+            [{ duracionSemanas: '12' }, /duración/],
+            [{ metasFisicas: 'a'.repeat(251) }, /metas/],
+            [{ nivel: 'experto' }, /nivel/],
+            [{ nivel: '' }, /nivel/],
+            [{ precioBase: undefined }, /precio/],
+            [{ precioBase: -1 }, /precio/],
+            [{ precioBase: NaN }, /precio/]
         ]
     },
     {
         Modelo: Contrato,
-        base: { idCliente: 1, idPlan: 2, condiciones: 'Mensual', precio: 500, fechaInicio: '2026-11-02', fechaFin: '2027-01-25', estado: 'activo' },
-        acepta: [{ estado: 'renovado' }, { estado: 'cancelado' }, { estado: 'finalizado' }, { fechaFin: null }, { fechaInicio: null }, { fechaFin: '2026-11-02' }],
+        base: {
+            idCliente: 1,
+            idPlan: 2,
+            condiciones: 'Mensual',
+            precio: 500,
+            fechaInicio: '2026-11-02',
+            fechaFin: '2027-01-25',
+            estado: 'activo'
+        },
+        acepta: [
+            { estado: 'renovado' },
+            { estado: 'cancelado' },
+            { estado: 'finalizado' },
+            { fechaFin: null },
+            { fechaInicio: null },
+            { fechaFin: '2026-11-02' }
+        ],
         rechaza: [
-            [{ idCliente: undefined }, /cliente y plan/], [{ idPlan: undefined }, /cliente y plan/],
-            [{ precio: -1 }, /precio/], [{ precio: '500' }, /precio/], [{ precio: NaN }, /precio/], [{ estado: 'pausado' }, /Estado inválido/],
-            [{ fechaInicio: 'abc' }, /Fecha inválida/], [{ fechaFin: '2027-02-30' }, /Fecha inválida/], [{ fechaFin: '2026-11-01' }, /fecha de inicio/]
+            [{ idCliente: undefined }, /cliente y plan/],
+            [{ idPlan: undefined }, /cliente y plan/],
+            [{ precio: -1 }, /precio/],
+            [{ precio: '500' }, /precio/],
+            [{ precio: NaN }, /precio/],
+            [{ estado: 'pausado' }, /Estado inválido/],
+            [{ fechaInicio: 'abc' }, /Fecha inválida/],
+            [{ fechaFin: '2027-02-30' }, /Fecha inválida/],
+            [{ fechaFin: '2026-11-01' }, /fecha de inicio/]
         ]
     },
     {
         Modelo: Seguimiento,
-        base: { idContrato: 1, fecha: '2026-11-16', peso: 70.5, grasaCorporal: 22.4, medidas: '', fotoUrl: '', comentarios: '' },
-        acepta: [{ peso: undefined, grasaCorporal: undefined }, { peso: 30 }, { peso: 999.99 }, { grasaCorporal: 2 }, { grasaCorporal: 99.99 }],
+        base: {
+            idContrato: 1,
+            fecha: '2026-11-16',
+            peso: 70.5,
+            grasaCorporal: 22.4,
+            medidas: '',
+            fotoUrl: '',
+            comentarios: ''
+        },
+        acepta: [
+            { peso: undefined, grasaCorporal: undefined },
+            { peso: 30 },
+            { peso: 999.99 },
+            { grasaCorporal: 2 },
+            { grasaCorporal: 99.99 }
+        ],
         rechaza: [
-            [{ idContrato: undefined }, /contrato/], [{ fecha: '' }, /fecha/],
-            [{ peso: 29.9 }, /peso/], [{ peso: 1000 }, /peso/], [{ peso: NaN }, /peso/],
-            [{ grasaCorporal: 1.9 }, /grasa/], [{ grasaCorporal: 100 }, /grasa/], [{ grasaCorporal: NaN }, /grasa/],
-            [{ medidas: 'a'.repeat(256) }, /medidas/], [{ fotoUrl: 'a'.repeat(256) }, /URL/]
+            [{ idContrato: undefined }, /contrato/],
+            [{ fecha: '' }, /fecha/],
+            [{ peso: 29.9 }, /peso/],
+            [{ peso: 1000 }, /peso/],
+            [{ peso: NaN }, /peso/],
+            [{ grasaCorporal: 1.9 }, /grasa/],
+            [{ grasaCorporal: 100 }, /grasa/],
+            [{ grasaCorporal: NaN }, /grasa/],
+            [{ medidas: 'a'.repeat(256) }, /medidas/],
+            [{ fotoUrl: 'a'.repeat(256) }, /URL/]
         ]
     },
     {
@@ -68,8 +138,10 @@ const reglas = [
         base: { idContrato: 1, fechaInicio: '2026-11-02', fechaFin: '2026-11-29' },
         acepta: [{ fechaFin: '' }, { fechaInicio: '' }, { fechaFin: '2026-11-02' }],
         rechaza: [
-            [{ idContrato: undefined }, /contrato/], [{ fechaFin: '2026-11-01' }, /fecha de inicio/],
-            [{ fechaInicio: 'abc' }, /Fecha inválida/], [{ fechaFin: '29/11/2026' }, /Fecha inválida/]
+            [{ idContrato: undefined }, /contrato/],
+            [{ fechaFin: '2026-11-01' }, /fecha de inicio/],
+            [{ fechaInicio: 'abc' }, /Fecha inválida/],
+            [{ fechaFin: '29/11/2026' }, /Fecha inválida/]
         ]
     },
     {
@@ -77,19 +149,42 @@ const reglas = [
         base: { idPlanNutricional: 1, fecha: '2026-11-16', nombreAlimento: 'Manzana', calorias: 95.5 },
         acepta: [{ calorias: 0 }, { calorias: 9999.99 }, { nombreAlimento: 'a'.repeat(100) }],
         rechaza: [
-            [{ idPlanNutricional: undefined }, /Plan Nutricional/], [{ fecha: 'ayer' }, /fecha/],
-            [{ nombreAlimento: '   ' }, /nombre/], [{ nombreAlimento: 'a'.repeat(101) }, /nombre/],
-            [{ calorias: undefined }, /calorias/], [{ calorias: -1 }, /calorias/], [{ calorias: 10000 }, /calorias/], [{ calorias: NaN }, /calorias/]
+            [{ idPlanNutricional: undefined }, /Plan Nutricional/],
+            [{ fecha: 'ayer' }, /fecha/],
+            [{ nombreAlimento: '   ' }, /nombre/],
+            [{ nombreAlimento: 'a'.repeat(101) }, /nombre/],
+            [{ calorias: undefined }, /calorias/],
+            [{ calorias: -1 }, /calorias/],
+            [{ calorias: 10000 }, /calorias/],
+            [{ calorias: NaN }, /calorias/]
         ]
     },
     {
         Modelo: MovimientoFinanciero,
-        base: { tipo: 'ingreso', idCliente: 1, idContrato: 1, categoria: 'mensualidad', monto: 500, fecha: '2026-11-02' },
-        acepta: [{ monto: 0.01 }, { monto: 75.25 }, { categoria: '' }, { tipo: 'egreso', idCliente: undefined, idContrato: undefined }],
+        base: {
+            tipo: 'ingreso',
+            idCliente: 1,
+            idContrato: 1,
+            categoria: 'mensualidad',
+            monto: 500,
+            fecha: '2026-11-02'
+        },
+        acepta: [
+            { monto: 0.01 },
+            { monto: 75.25 },
+            { categoria: '' },
+            { tipo: 'egreso', idCliente: undefined, idContrato: undefined }
+        ],
         rechaza: [
-            [{ tipo: undefined }, /tipos permitidos/], [{ tipo: 'préstamo' }, /tipos permitidos/],
-            [{ idCliente: undefined }, /ingresos deben/], [{ idContrato: undefined }, /ingresos deben/], [{ tipo: 'egreso' }, /egresos no deben/],
-            [{ categoria: 'a'.repeat(51) }, /categoria/], [{ monto: 0 }, /monto/], [{ monto: undefined }, /monto/], [{ monto: NaN }, /monto/],
+            [{ tipo: undefined }, /tipos permitidos/],
+            [{ tipo: 'préstamo' }, /tipos permitidos/],
+            [{ idCliente: undefined }, /ingresos deben/],
+            [{ idContrato: undefined }, /ingresos deben/],
+            [{ tipo: 'egreso' }, /egresos no deben/],
+            [{ categoria: 'a'.repeat(51) }, /categoria/],
+            [{ monto: 0 }, /monto/],
+            [{ monto: undefined }, /monto/],
+            [{ monto: NaN }, /monto/],
             [{ fecha: '' }, /fecha/]
         ]
     }
@@ -105,7 +200,11 @@ for (const { Modelo, base, acepta, rechaza } of reglas) {
     test(`${Modelo.name}: rechaza cada dato inválido con su mensaje`, () => {
         for (const [cambio, mensaje] of rechaza) {
             const [campo, valor] = Object.entries(cambio)[0];
-            assert.throws(() => new Modelo({ ...base, ...cambio }), mensaje, `${campo} = ${String(valor).slice(0, 30)}`);
+            assert.throws(
+                () => new Modelo({ ...base, ...cambio }),
+                mensaje,
+                `${campo} = ${String(valor).slice(0, 30)}`
+            );
         }
     });
 }
