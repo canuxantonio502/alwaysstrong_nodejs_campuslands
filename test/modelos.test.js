@@ -2,6 +2,7 @@ process.env.TZ = 'America/Guatemala';
 
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import Cliente from '../models/cliente.js';
 import PlanEntrenamiento from '../models/planEntrenamiento.js';
 import Contrato from '../models/contrato.js';
@@ -23,6 +24,7 @@ const reglas = [
             { correo: 'ana@correo.com.gt' },
             { correo: 'ana.perez+gym@mail.example.com' },
             { telefono: '+502 5512-3456' },
+            { telefono: '5'.repeat(15) },
             { estado: 'activo' },
             { estado: 'inactivo' }
         ],
@@ -38,6 +40,7 @@ const reglas = [
             [{ correo: 'ana@a..com' }, /Correo/],
             [{ correo: `${'a'.repeat(100)}@example.com` }, /Correo/],
             [{ telefono: '1234567' }, /teléfono/],
+            [{ telefono: '5'.repeat(16) }, /teléfono/],
             [{ telefono: '5512345a' }, /teléfono/],
             [{ fechaIngreso: '' }, /fecha de ingreso/],
             [{ fechaIngreso: '05/10/2026' }, /fecha de ingreso/],
@@ -225,4 +228,12 @@ test('ContratoFactory arma el contrato con las fechas, el precio y las condicion
     } finally {
         mock.timers.reset();
     }
+});
+
+test('la columna telefono guarda el teléfono más largo que acepta la app', () => {
+    const ddl = fs.readFileSync(new URL('../sql/ddl.sql', import.meta.url), 'utf8');
+    const ancho = Number(ddl.match(/telefono VARCHAR\((\d+)\)/)[1]);
+    const cliente = { nombre: 'Ana Lucía', correo: 'ana@example.com', fechaIngreso: '2026-10-05' };
+    assert.doesNotThrow(() => new Cliente({ ...cliente, telefono: '5'.repeat(ancho) }));
+    assert.throws(() => new Cliente({ ...cliente, telefono: '5'.repeat(ancho + 1) }), /teléfono/);
 });

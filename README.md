@@ -85,6 +85,8 @@ cmd /c "mysql -u root -p < sql\ddl.sql"
 cmd /c "mysql -u root -p < sql\seed.sql"
 ```
 
+Si la base se creó antes de que `telefono` admitiera 15 caracteres, hay que correr una vez `sql/migraciones/001-ampliar-telefono.sql` de la misma forma que los scripts anteriores. No borra datos.
+
 Al iniciar, se muestra el menú principal con acceso a Clientes, Planes, Contratos, Seguimientos, Nutrición, Finanzas, Exportar progreso, Backup y Restore. Las fechas se escriben como `AAAA-MM-DD`.
 
 ## Desarrollo
@@ -135,6 +137,7 @@ alwaysstrong_nodejs_campuslands/
 ├── test/                # Pruebas con node:test, sin base de datos
 └── sql/
     ├── ddl.sql           # Definición de tablas y relaciones
+    ├── migraciones/      # Cambios para bases que ya existen
     └── seed.sql          # Datos sintéticos para pruebas
 ```
 
@@ -174,7 +177,6 @@ Centraliza la construcción de un `Contrato` a partir de un cliente y un plan: c
 
 - **Renovar y finalizar un contrato** no tienen opción propia: se hace desde «Actualizar contrato», cambiando el estado y la fecha de fin a mano. Un contrato vencido tampoco cambia de estado solo.
 - **El balance por cliente solo refleja ingresos**, porque los egresos son del gimnasio y no se ligan a un cliente.
-- **Teléfonos de más de 11 caracteres** (como `+502 5512-3456`) pasan la validación, pero la columna `telefono` no los admite y MySQL rechaza el registro.
 - **Correos o nombres de plan repetidos** se rechazan, pero con el mensaje original de MySQL, en inglés.
 - **Exportar por nombre** usa el primer cliente que coincida; si hay varios parecidos, conviene usar el ID. Exportar de nuevo reemplaza el archivo anterior de ese cliente.
 
