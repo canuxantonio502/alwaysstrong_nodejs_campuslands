@@ -10,7 +10,7 @@ const ESQUEMA = {
     clientes: {
         id_cliente: 'int',
         nombre: 'varchar(100)',
-        telefono: 'varchar(11)',
+        telefono: 'varchar(15)',
         correo: 'varchar(100)',
         fecha_ingreso: 'date',
         estado: "enum('activo','inactivo')"

@@ -9,7 +9,7 @@ USE always_strong;
 CREATE TABLE IF NOT EXISTS clientes(
     id_cliente INT PRIMARY KEY AUTO_INCREMENT,
     nombre VARCHAR(100) NOT NULL,
-    telefono VARCHAR(11),
+    telefono VARCHAR(15),
     correo VARCHAR(100) UNIQUE,
     fecha_ingreso DATE NOT NULL,
     estado ENUM('activo', 'inactivo')
